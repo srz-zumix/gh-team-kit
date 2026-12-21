@@ -5,18 +5,16 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/gh-team-kit/internal/output"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type AddOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewAddCmd() *cobra.Command {
-	opts := &AddOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var role string
 
@@ -44,10 +42,9 @@ func NewAddCmd() *cobra.Command {
 				return fmt.Errorf("failed to set organization membership: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
-			if opts.Exporter != nil {
-				renderer.RenderExportedData(user)
-				return nil
+			renderer := render.NewRenderer(opts)
+			if renderer.HasExporter() || renderer.Markdown {
+				return output.RenderUser(renderer, user)
 			}
 			logger.Info("User added to organization successfully.", "username", *user.Login, "owner", owner, "role", *user.RoleName)
 			return nil
@@ -57,7 +54,7 @@ func NewAddCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	cmdutil.StringEnumFlag(cmd, &role, "role", "r", gh.TeamMembershipRoleMember, gh.OrgMembershipList, "Role to assign to the user (default: member)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

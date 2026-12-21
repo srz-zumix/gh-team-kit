@@ -5,19 +5,15 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// ListOptions holds format flags for the list command.
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewListCmd creates a new cobra.Command for listing IDP groups.
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var query string
 	var fields []string
@@ -50,7 +46,7 @@ func NewListCmd() *cobra.Command {
 					return fmt.Errorf("failed to list IDP groups for team '%s': %w", teamSlug, err)
 				}
 
-				renderer := render.NewRenderer(opts.Exporter)
+				renderer := render.NewRenderer(opts)
 				return renderer.RenderIDPGroups(groups, fields)
 			}
 
@@ -70,7 +66,7 @@ func NewListCmd() *cobra.Command {
 				return fmt.Errorf("failed to list IDP groups: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderIDPGroups(groups, fields)
 		},
 	}
@@ -79,7 +75,7 @@ func NewListCmd() *cobra.Command {
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	f.StringVar(&query, "query", "", "Filter IDP groups by name (only applies when listing all groups)")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.IDPGroupFieldList, "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

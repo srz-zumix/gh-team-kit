@@ -5,18 +5,16 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/gh-team-kit/internal/output"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type UpdateOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewUpdateCmd() *cobra.Command {
-	opts := &UpdateOptions{}
+	var opts render.RendererOptions
 	var description string
 	var owner string
 
@@ -73,9 +71,9 @@ func NewUpdateCmd() *cobra.Command {
 				return fmt.Errorf("failed to update team: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
-			if opts.Exporter != nil {
-				return renderer.RenderExportedData(team)
+			renderer := render.NewRenderer(opts)
+			if renderer.HasExporter() || renderer.Markdown {
+				return output.RenderTeam(renderer, team)
 			}
 
 			logger.Info("Team updated successfully.", "team-slug", teamSlug)
@@ -90,7 +88,7 @@ func NewUpdateCmd() *cobra.Command {
 	cmdutil.StringEnumFlag(cmd, &privacyValue, "privacy", "", "closed", []string{"closed", "secret"}, "Privacy level of the team")
 	f.StringVarP(&parentValue, "parent", "p", "", "Parent team slug. if empty, the team will be a top-level team")
 	cmdutil.StringEnumFlag(cmd, &notificationValue, "notification", "", "enabled", []string{"enabled", "disabled"}, "Enable notifications for the team")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

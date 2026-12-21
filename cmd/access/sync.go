@@ -3,9 +3,9 @@ package access
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-team-kit/internal/teamaccess"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
@@ -18,7 +18,7 @@ func NewSyncCmd() *cobra.Command {
 	var includeInherited bool
 	var effective bool
 	var force bool
-	var exporter cmdutil.Exporter
+	var opts render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "sync <[[host/]owner/]src-team-slug> <[[host/]owner/]dst-team-slug>",
@@ -63,7 +63,7 @@ Use --include-inherited to synchronize inherited access based on the destination
 					}
 					return fmt.Errorf("failed to plan sync of team repository permissions: %w", planErr)
 				}
-				if err := render.NewRenderer(exporter).RenderSyncChanges(plan.Changes(), nil); err != nil {
+				if err := render.NewRenderer(opts).RenderSyncChanges(plan.Changes(), nil); err != nil {
 					return fmt.Errorf("failed to render planned team repository permission changes: %w", err)
 				}
 				return nil
@@ -86,6 +86,6 @@ Use --include-inherited to synchronize inherited access based on the destination
 	f.BoolVar(&effective, "effective", false, "Synchronize source effective permissions, including direct-backed access")
 	f.BoolVarP(&force, "force", "f", false, "Allow downgrades, incomparable custom roles, and removals that may reduce access")
 	cmd.MarkFlagsMutuallyExclusive("include-inherited", "effective")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 	return cmd
 }

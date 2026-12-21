@@ -5,19 +5,15 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// ListOptions holds format flags for the list command.
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewListCmd creates a new cobra.Command for listing mannequins.
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var opts render.RendererOptions
 	var nameOnly bool
 	var fields []string
 
@@ -49,7 +45,7 @@ func NewListCmd() *cobra.Command {
 				return fmt.Errorf("failed to list mannequins: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if nameOnly {
 				return renderer.RenderNames(mannequins)
 			}
@@ -60,7 +56,7 @@ func NewListCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.BoolVar(&nameOnly, "name-only", false, "Output only mannequin login names")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.MannequinFieldList, "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

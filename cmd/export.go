@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-team-kit/config"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
@@ -13,12 +12,8 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type ExportOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewExportCmd() *cobra.Command {
-	opts := &ExportOptions{}
+	var opts render.RendererOptions
 	var output string
 	var host string
 	var owner string
@@ -26,7 +21,6 @@ func NewExportCmd() *cobra.Command {
 	var noExportGroup bool
 	var noExportOrgRoles bool
 	var noSuspended bool
-	var format string
 
 	var cmd = &cobra.Command{
 		Use:   "export",
@@ -57,14 +51,20 @@ func NewExportCmd() *cobra.Command {
 				return fmt.Errorf("error exporting teams: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if opts.Exporter != nil {
 				return renderer.RenderExportedData(organizationConfig)
 			}
 
 			if output == "" || output == "-" {
 				output = "stdout"
-				err = organizationConfig.Write(os.Stdout)
+				if renderer.Markdown {
+					err = organizationConfig.WriteMarkdown(renderer.IO.Out)
+				} else {
+					err = organizationConfig.Write(os.Stdout)
+				}
+			} else if renderer.Markdown {
+				err = organizationConfig.WriteMarkdownFile(output)
 			} else {
 				err = organizationConfig.WriteFile(output)
 			}
@@ -85,7 +85,7 @@ func NewExportCmd() *cobra.Command {
 	f.BoolVar(&noExportOrgRoles, "no-export-org-roles", false, "Specify whether to export custom organization roles")
 	f.BoolVar(&noSuspended, "no-suspended", false, "Exclude suspended users from export")
 
-	_ = cmdflags.AddFormatFlags(cmd, &opts.Exporter, &format, "", []string{"yaml"})
+	cmdflags.AddFormatFlags(cmd, &opts, "", []string{"yaml", render.FormatMarkdown, render.FormatMarkdownShort})
 
 	return cmd
 }

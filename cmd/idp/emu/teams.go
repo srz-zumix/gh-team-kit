@@ -5,19 +5,15 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// TeamsOptions holds format flags for the teams command.
-type TeamsOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewTeamsCmd creates a new cobra.Command for listing teams connected to an external group.
 func NewTeamsCmd() *cobra.Command {
-	opts := &TeamsOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var fields []string
 
@@ -45,7 +41,7 @@ func NewTeamsCmd() *cobra.Command {
 				return fmt.Errorf("failed to get teams for external group '%s': %w", groupName, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderExternalGroupTeamDetails(teams, fields)
 		},
 	}
@@ -53,7 +49,7 @@ func NewTeamsCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.ExternalGroupTeamDetailFieldList, "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

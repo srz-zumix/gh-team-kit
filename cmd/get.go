@@ -3,19 +3,15 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type GetOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewGetCmd() *cobra.Command {
-	opts := &GetOptions{}
+	var opts render.RendererOptions
 
 	var owner string
 	var child bool
@@ -43,7 +39,7 @@ func NewGetCmd() *cobra.Command {
 				return fmt.Errorf("error retrieving child teams: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderTeams(teams, nil)
 		},
 	}
@@ -52,7 +48,7 @@ func NewGetCmd() *cobra.Command {
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	f.BoolVarP(&child, "child", "c", false, "Retrieve and display the parent team if it exists")
 	f.BoolVarP(&recursive, "recursive", "r", false, "Retrieve teams recursively")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

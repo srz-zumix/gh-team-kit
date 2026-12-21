@@ -3,8 +3,8 @@ package user
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
@@ -15,7 +15,7 @@ import (
 func NewCopyCmd() *cobra.Command {
 	var force bool
 	var dryrun bool
-	var exporter cmdutil.Exporter
+	var opts render.RendererOptions
 	var repo string
 	var dstHost string
 
@@ -68,7 +68,7 @@ func NewCopyCmd() *cobra.Command {
 			}
 
 			if dryrun {
-				if err := render.NewRenderer(exporter).RenderSyncChanges(changes, nil); err != nil {
+				if err := render.NewRenderer(opts).RenderSyncChanges(changes, nil); err != nil {
 					return fmt.Errorf("failed to render planned user permission changes: %w", err)
 				}
 			}
@@ -81,7 +81,7 @@ func NewCopyCmd() *cobra.Command {
 	f.BoolVarP(&dryrun, "dryrun", "n", false, "Dry run: show planned changes without applying them")
 	f.StringVarP(&repo, "repo", "R", "", "The repository in the format '[HOST/]OWNER/REPO'")
 	f.StringVar(&dstHost, "dst-host", "", "The destination host")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

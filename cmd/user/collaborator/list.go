@@ -6,6 +6,7 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/gh-team-kit/internal/collaborator"
 	"github.com/srz-zumix/gh-team-kit/pkg/userfilter"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
@@ -16,7 +17,7 @@ import (
 // NewListCmd creates a new `user collaborator list` command
 func NewListCmd() *cobra.Command {
 	var details bool
-	var exporter cmdutil.Exporter
+	var output render.RendererOptions
 	var fields []string
 	var filter string
 	var nameOnly bool
@@ -73,17 +74,7 @@ Use --filter to list only outside collaborators without two-factor authenticatio
 				}
 			}
 
-			renderer := render.NewRenderer(exporter)
-			if nameOnly {
-				return renderer.RenderNames(collaborators)
-			}
-			if len(fields) > 0 {
-				return renderer.RenderUsers(collaborators, fields)
-			}
-			if details {
-				return renderer.RenderUsers(collaborators, []string{"LOGIN", "NAME", "EMAIL", "SUSPENDED"})
-			}
-			return renderer.RenderUsers(collaborators, []string{"USERNAME", "URL"})
+			return collaborator.RenderList(render.NewRenderer(output), collaborators, fields, nameOnly, details)
 		},
 	}
 
@@ -93,7 +84,7 @@ Use --filter to list only outside collaborators without two-factor authenticatio
 	cmdutil.StringEnumFlag(cmd, &filter, "filter", "", "all", gh.OutsideCollaboratorFilterList, "Filter outside collaborators by two-factor authentication status")
 	f.BoolVar(&nameOnly, "name-only", false, "Output only outside collaborator names")
 	suspended.AddNoPrefixFlag(cmd, "suspended", "Output only suspended outside collaborators", "Exclude suspended outside collaborators")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &output)
 
 	return cmd
 }

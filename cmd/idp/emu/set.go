@@ -5,20 +5,16 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// SetOptions holds format flags for the set command.
-type SetOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewSetCmd creates a new cobra.Command for connecting an external group to a team.
 func NewSetCmd() *cobra.Command {
-	opts := &SetOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var fields []string
 
@@ -45,11 +41,11 @@ func NewSetCmd() *cobra.Command {
 				return fmt.Errorf("failed to connect external group '%s' to team '%s': %w", groupName, teamSlug, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if opts.Exporter != nil {
 				return renderer.RenderExportedData(group)
 			}
-			if len(fields) > 0 {
+			if renderer.Markdown || len(fields) > 0 {
 				return renderer.RenderExternalGroup(group, fields)
 			} else {
 				logger.Info("External group connected to team successfully.", "group-name", groupName, "team-slug", teamSlug)
@@ -61,7 +57,7 @@ func NewSetCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.ExternalGroupDetailFieldList, "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

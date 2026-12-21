@@ -3,9 +3,9 @@ package access
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-team-kit/internal/teamaccess"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
@@ -18,7 +18,7 @@ func NewCopyCmd() *cobra.Command {
 	var effective bool
 	var dryrun bool
 	var force bool
-	var exporter cmdutil.Exporter
+	var opts render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "copy <[[host/]owner/]src-team-slug> <[[host/]owner/]dst-team-slug>",
@@ -58,7 +58,7 @@ Use --include-inherited to add inherited-only access that is missing or weaker a
 				if planErr != nil {
 					return fmt.Errorf("failed to plan copy of team repository permissions: %w", planErr)
 				}
-				if err := render.NewRenderer(exporter).RenderSyncChanges(plan.Changes(), nil); err != nil {
+				if err := render.NewRenderer(opts).RenderSyncChanges(plan.Changes(), nil); err != nil {
 					return fmt.Errorf("failed to render planned team repository permission changes: %w", err)
 				}
 				return nil
@@ -82,6 +82,6 @@ Use --include-inherited to add inherited-only access that is missing or weaker a
 	f.BoolVarP(&dryrun, "dryrun", "n", false, "Dry run: show planned changes without applying them")
 	f.BoolVarP(&force, "force", "f", false, "Allow direct permission downgrades and incomparable custom roles")
 	cmd.MarkFlagsMutuallyExclusive("include-inherited", "effective")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 	return cmd
 }

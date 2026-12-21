@@ -18,7 +18,7 @@ func Render(r *render.Renderer, format string, graph *Graph) error {
 	switch strings.ToLower(format) {
 	case "dot":
 		return renderDot(r, graph)
-	case "markdown":
+	case render.FormatMarkdown, render.FormatMarkdownShort:
 		r.WriteLine("```mermaid")
 		err := renderMermaid(r, graph)
 		r.WriteLine("```")

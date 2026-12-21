@@ -15,12 +15,8 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type PickOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewPickCmd() *cobra.Command {
-	opts := &PickOptions{}
+	var opts render.RendererOptions
 	var details bool
 	var nameOnly bool
 	var owner string
@@ -113,7 +109,7 @@ func NewPickCmd() *cobra.Command {
 			})
 			pickedMembers := members[:count]
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 
 			if nameOnly {
 				return renderer.RenderNames(pickedMembers)
@@ -133,7 +129,7 @@ func NewPickCmd() *cobra.Command {
 	suspended.AddNoPrefixFlag(cmd, "suspended", "Output only suspended members", "Exclude suspended members")
 	f.StringSliceVarP(&excludeMembers, "exclude", "e", nil, "Exclude specified members from pick selection")
 	cmdutil.StringSliceEnumFlag(cmd, &roles, "role", "r", nil, gh.TeamMembershipList, "List of roles to filter members")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

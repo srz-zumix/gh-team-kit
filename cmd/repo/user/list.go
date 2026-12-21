@@ -12,12 +12,8 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var opts render.RendererOptions
 	var details bool
 	var nameOnly bool
 	var roles []string
@@ -55,7 +51,7 @@ func NewListCmd() *cobra.Command {
 				return fmt.Errorf("failed to list collaborators for repository %s: %w", repo, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if details {
 				collaborators, err = userfilter.UpdateAndFilter(ctx, client, collaborators, suspended, fetchDetails, nameOnly)
 				if err != nil {
@@ -103,7 +99,7 @@ func NewListCmd() *cobra.Command {
 	cmdutil.StringSliceEnumFlag(cmd, &roles, "role", "r", nil, gh.PermissionsList, "List of permissions to filter users")
 	suspended.AddNoPrefixFlag(cmd, "suspended", "Output only suspended members", "Exclude suspended members")
 	f.BoolVar(&withTeam, "with-team", false, "Detect and display team for each user")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

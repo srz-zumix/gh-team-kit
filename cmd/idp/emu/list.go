@@ -5,19 +5,15 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// ListOptions holds format flags for the list command.
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewListCmd creates a new cobra.Command for listing external groups.
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var query string
 	var fields []string
@@ -58,7 +54,7 @@ func NewListCmd() *cobra.Command {
 				}
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if details {
 				return renderer.RenderExternalGroupsDetails(groups, fields)
 			} else {
@@ -72,7 +68,7 @@ func NewListCmd() *cobra.Command {
 	f.StringVar(&query, "query", "", "Filter external groups by name")
 	f.BoolVar(&details, "details", false, "Fetch detailed info (teams/members) for each group")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.ExternalGroupFieldList, "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

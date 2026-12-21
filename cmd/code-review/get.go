@@ -3,19 +3,15 @@ package codereview
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type GetOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewGetCmd() *cobra.Command {
-	opts := &GetOptions{}
+	var opts render.RendererOptions
 	var owner string
 
 	var cmd = &cobra.Command{
@@ -41,14 +37,14 @@ func NewGetCmd() *cobra.Command {
 				return fmt.Errorf("failed to get code review settings: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderTeamCodeReviewSettings(s, nil)
 		},
 	}
 
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

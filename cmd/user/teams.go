@@ -3,19 +3,15 @@ package user
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type TeamOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewTeamsCmd() *cobra.Command {
-	opts := &TeamOptions{}
+	var opts render.RendererOptions
 	var nameOnly bool
 	var owner string
 
@@ -42,7 +38,7 @@ func NewTeamsCmd() *cobra.Command {
 			}
 
 			ctx := cmd.Context()
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if owner == "" && username == "" {
 				teams, err := gh.ListMyTeams(ctx, client)
 				if err != nil {
@@ -69,7 +65,7 @@ func NewTeamsCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.BoolVar(&nameOnly, "name-only", false, "Output only repository names")
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

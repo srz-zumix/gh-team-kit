@@ -3,8 +3,8 @@ package member
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
@@ -15,7 +15,7 @@ import (
 func NewSyncCmd() *cobra.Command {
 	var owner string
 	var dryrun bool
-	var exporter cmdutil.Exporter
+	var opts render.RendererOptions
 
 	cmd := &cobra.Command{
 		Use:   "sync <[[host/]owner/]src-team-slug> <[[host/]owner/]dst-team-slug>",
@@ -45,7 +45,7 @@ func NewSyncCmd() *cobra.Command {
 				if err != nil {
 					return fmt.Errorf("failed to plan sync of team members: %w", err)
 				}
-				if err := render.NewRenderer(exporter).RenderSyncChanges(changes, nil); err != nil {
+				if err := render.NewRenderer(opts).RenderSyncChanges(changes, nil); err != nil {
 					return fmt.Errorf("failed to render planned team member changes: %w", err)
 				}
 				return nil
@@ -61,7 +61,7 @@ func NewSyncCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Default organization ([HOST/]OWNER)")
 	f.BoolVarP(&dryrun, "dryrun", "n", false, "Dry run: show planned changes without applying them")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

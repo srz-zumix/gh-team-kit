@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-team-kit/config"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
@@ -14,17 +13,12 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/settings"
 )
 
-type ImportOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewImportCmd() *cobra.Command {
-	opts := &ImportOptions{}
+	var opts render.RendererOptions
 	var dryrun bool
 	var verify bool
 	var host string
 	var owner string
-	var format string
 	var noRemoveExtraMembers bool
 	var skipExistingTeamSettings bool
 
@@ -94,11 +88,17 @@ When --usermap is specified, source logins are automatically converted to target
 				logger.Info("Teams imported successfully.")
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if opts.Exporter != nil {
 				return renderer.RenderExportedData(organizationConfig)
 			}
-			if format == "yaml" {
+			if renderer.Markdown {
+				if err := organizationConfig.WriteMarkdown(renderer.IO.Out); err != nil {
+					return fmt.Errorf("error exporting organization config as Markdown: %w", err)
+				}
+				return nil
+			}
+			if opts.Format == "yaml" {
 				err = organizationConfig.Write(os.Stdout)
 				if err != nil {
 					return fmt.Errorf("error exporting organization config: %w", err)
@@ -119,7 +119,7 @@ When --usermap is specified, source logins are automatically converted to target
 	f.BoolVar(&skipExistingTeamSettings, "skip-existing-team-settings", false, "Keep settings (name, description, privacy, notification, parent, code review, external group) of existing teams; only missing teams are created, and members, repositories and org roles are still applied (member changes are skipped for existing teams connected to an external group)")
 	f.BoolVar(&ignoreErrors, "ignore-errors", false, "Continue without exiting on error during import")
 
-	_ = cmdflags.AddFormatFlags(cmd, &opts.Exporter, &format, "", []string{"yaml"})
+	cmdflags.AddFormatFlags(cmd, &opts, "", []string{"yaml", render.FormatMarkdown, render.FormatMarkdownShort})
 
 	return cmd
 }

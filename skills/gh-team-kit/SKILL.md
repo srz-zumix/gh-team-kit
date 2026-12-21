@@ -155,7 +155,11 @@ gh team-kit --version
 | `-L`, `--log-level` | Log level (debug, info, warn, error) |
 
 Common flags such as `--owner`, `--repo`, `--jq`, `--format`, and `--template` are available only on specific subcommands. Check each subcommand's help for supported options.
-JSON output uses `--format json`; `--jq` and `--template` require `--format json`.
+All commands with `--format` support `markdown` (alias `md`) and `json`.
+Markdown uses tables, bullets with `--name-only`, or fenced blocks for
+diffs, trees, and structured documents. Use `--dryrun` to format plans
+without applying changes. `--jq` and `--template` require `--format json`.
+
 ---
 
 ## Team Commands
@@ -855,6 +859,9 @@ gh team-kit user check <username> --exit-code
 gh team-kit user collaborator list
 gh team-kit user collaborator list myorg --name-only
 
+# Output a Markdown table (or a bullet list with --name-only)
+gh team-kit user collaborator list --format markdown
+
 # List outside collaborators without two-factor authentication
 gh team-kit user collaborator list --filter 2fa_disabled
 
@@ -932,6 +939,9 @@ gh team-kit user teams <username>
 
 # List my own teams
 gh team-kit user teams
+
+# Output my teams as a Markdown table
+gh team-kit user teams --format markdown
 ```
 
 ### `user repos` (alias: `ls-repo`, `repo`)
