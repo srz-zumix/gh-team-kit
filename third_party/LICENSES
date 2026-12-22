@@ -34,7 +34,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
 Package: charm.land/bubbles/v2
 License: MIT
-URL: https://github.com/charmbracelet/bubbles/blob/v2.2.1/LICENSE
+URL: https://github.com/charmbracelet/bubbles/blob/v2.2.2/LICENSE
 ================================================================================
 MIT License
 
@@ -61,7 +61,7 @@ SOFTWARE.
 ================================================================================
 Package: charm.land/bubbletea/v2
 License: MIT
-URL: https://github.com/charmbracelet/bubbletea/blob/v2.1.0/LICENSE
+URL: https://github.com/charmbracelet/bubbletea/blob/v2.3.0/LICENSE
 ================================================================================
 MIT License
 
@@ -115,7 +115,7 @@ SOFTWARE.
 ================================================================================
 Package: charm.land/lipgloss/v2
 License: MIT
-URL: https://github.com/charmbracelet/lipgloss/blob/v2.0.6/LICENSE
+URL: https://github.com/charmbracelet/lipgloss/blob/v2.1.1/LICENSE
 ================================================================================
 MIT License
 
@@ -573,6 +573,39 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+================================================================================
+Package: github.com/bits-and-blooms/bitset
+License: BSD-3-Clause
+URL: https://github.com/bits-and-blooms/bitset/blob/v1.30.0/LICENSE
+================================================================================
+Copyright (c) 2014 the bitset authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
 Package: github.com/bradleyfalzon/ghinstallation/v2
@@ -1036,7 +1069,7 @@ SOFTWARE.
 ================================================================================
 Package: github.com/charmbracelet/ultraviolet
 License: MIT
-URL: https://github.com/charmbracelet/ultraviolet/blob/6b8d4baf91b4/LICENSE
+URL: https://github.com/charmbracelet/ultraviolet/blob/39a299002c94/LICENSE
 ================================================================================
 MIT License
 
@@ -1063,7 +1096,7 @@ SOFTWARE.
 ================================================================================
 Package: github.com/charmbracelet/x/ansi
 License: MIT
-URL: https://github.com/charmbracelet/x/blob/ansi/v0.11.9/ansi/LICENSE
+URL: https://github.com/charmbracelet/x/blob/ansi/v0.12.0/ansi/LICENSE
 ================================================================================
 MIT License
 
@@ -1254,7 +1287,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
 Package: github.com/cli/cli/v2
 License: MIT
-URL: https://github.com/cli/cli/blob/v2.103.0/LICENSE
+URL: https://github.com/cli/cli/blob/v2.106.1/LICENSE
 ================================================================================
 MIT License
 
@@ -1281,7 +1314,7 @@ SOFTWARE.
 ================================================================================
 Package: github.com/cli/go-gh/v2
 License: MIT
-URL: https://github.com/cli/go-gh/blob/v2.17.0/LICENSE
+URL: https://github.com/cli/go-gh/blob/v2.17.1/LICENSE
 ================================================================================
 MIT License
 
@@ -1504,7 +1537,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ================================================================================
 Package: github.com/goccy/go-json
 License: MIT
-URL: https://github.com/goccy/go-json/blob/v0.11.2/LICENSE
+URL: https://github.com/goccy/go-json/blob/v0.12.0/LICENSE
 ================================================================================
 MIT License
 
@@ -1967,7 +2000,7 @@ SOFTWARE.
 ================================================================================
 Package: github.com/huandu/xstrings
 License: MIT
-URL: https://github.com/huandu/xstrings/blob/v1.6.3/LICENSE
+URL: https://github.com/huandu/xstrings/blob/v1.6.8/LICENSE
 ================================================================================
 The MIT License (MIT)
 
@@ -1995,7 +2028,7 @@ SOFTWARE.
 ================================================================================
 Package: github.com/itchyny/gojq
 License: MIT
-URL: https://github.com/itchyny/gojq/blob/v0.12.19/LICENSE
+URL: https://github.com/itchyny/gojq/blob/v0.12.20/LICENSE
 ================================================================================
 The MIT License (MIT)
 
@@ -2129,7 +2162,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ================================================================================
 Package: github.com/mattn/go-runewidth
 License: MIT
-URL: https://github.com/mattn/go-runewidth/blob/v0.0.31/LICENSE
+URL: https://github.com/mattn/go-runewidth/blob/v0.0.32/LICENSE
 ================================================================================
 The MIT License (MIT)
 
@@ -2467,7 +2500,7 @@ SOFTWARE.
 ================================================================================
 Package: github.com/rivo/uniseg
 License: MIT
-URL: https://github.com/rivo/uniseg/blob/v0.4.7/LICENSE.txt
+URL: https://github.com/rivo/uniseg/blob/3a370411ca06/LICENSE.txt
 ================================================================================
 MIT License
 
@@ -2894,7 +2927,7 @@ SOFTWARE.
 ================================================================================
 Package: github.com/srz-zumix/go-gh-extension/pkg
 License: MIT
-URL: https://github.com/srz-zumix/go-gh-extension/blob/v0.7.11/LICENSE
+URL: https://github.com/srz-zumix/go-gh-extension/blob/v0.8.3/LICENSE
 ================================================================================
 MIT License
 
@@ -3001,7 +3034,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ================================================================================
 Package: github.com/thlib/go-timezone-local/tzlocal
 License: Unlicense
-URL: https://github.com/thlib/go-timezone-local/blob/v0.0.9/LICENSE
+URL: https://github.com/thlib/go-timezone-local/blob/v0.1.0/LICENSE
 ================================================================================
 This is free and unencumbered software released into the public domain.
 
@@ -3031,7 +3064,7 @@ For more information, please refer to <https://unlicense.org>
 ================================================================================
 Package: github.com/xo/terminfo
 License: MIT
-URL: https://github.com/xo/terminfo/blob/v1.2.0/LICENSE
+URL: https://github.com/xo/terminfo/blob/v1.3.1/LICENSE
 ================================================================================
 The MIT License (MIT)
 
@@ -3058,7 +3091,7 @@ SOFTWARE.
 ================================================================================
 Package: go.yaml.in/yaml/v3
 License: MIT
-URL: https://github.com/yaml/go-yaml/blob/v3.0.5/LICENSE
+URL: https://github.com/yaml/go-yaml/blob/v3.0.6/LICENSE
 ================================================================================
 
 This project is covered by two different licenses: MIT and Apache.
@@ -3114,7 +3147,7 @@ limitations under the License.
 ================================================================================
 Package: golang.org/x/crypto
 License: BSD-3-Clause
-URL: https://cs.opensource.google/go/x/crypto/+/v0.58.0:LICENSE
+URL: https://cs.opensource.google/go/x/crypto/+/v0.60.0:LICENSE
 ================================================================================
 Copyright 2009 The Go Authors.
 
@@ -3147,7 +3180,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
 Package: golang.org/x/mod/semver
 License: BSD-3-Clause
-URL: https://cs.opensource.google/go/x/mod/+/v0.42.0:LICENSE
+URL: https://cs.opensource.google/go/x/mod/+/v0.43.0:LICENSE
 ================================================================================
 Copyright 2009 The Go Authors.
 
@@ -3180,7 +3213,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
 Package: golang.org/x/sync/errgroup
 License: BSD-3-Clause
-URL: https://cs.opensource.google/go/x/sync/+/v0.24.0:LICENSE
+URL: https://cs.opensource.google/go/x/sync/+/v0.25.0:LICENSE
 ================================================================================
 Copyright 2009 The Go Authors.
 
@@ -3213,7 +3246,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
 Package: golang.org/x/sys
 License: BSD-3-Clause
-URL: https://cs.opensource.google/go/x/sys/+/v0.49.0:LICENSE
+URL: https://cs.opensource.google/go/x/sys/+/v0.50.0:LICENSE
 ================================================================================
 Copyright 2009 The Go Authors.
 
@@ -3246,7 +3279,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
 Package: golang.org/x/term
 License: BSD-3-Clause
-URL: https://cs.opensource.google/go/x/term/+/v0.47.0:LICENSE
+URL: https://cs.opensource.google/go/x/term/+/v0.48.0:LICENSE
 ================================================================================
 Copyright 2009 The Go Authors.
 
@@ -3279,7 +3312,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ================================================================================
 Package: golang.org/x/text
 License: BSD-3-Clause
-URL: https://cs.opensource.google/go/x/text/+/v0.43.0:LICENSE
+URL: https://cs.opensource.google/go/x/text/+/v0.44.0:LICENSE
 ================================================================================
 Copyright 2009 The Go Authors.
 
