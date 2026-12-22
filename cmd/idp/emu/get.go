@@ -5,19 +5,15 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// GetOptions holds format flags for the get command.
-type GetOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewGetCmd creates a new cobra.Command for getting a single external group.
 func NewGetCmd() *cobra.Command {
-	opts := &GetOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var fields []string
 
@@ -45,7 +41,7 @@ func NewGetCmd() *cobra.Command {
 				return fmt.Errorf("failed to get external group '%s': %w", groupName, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderExternalGroup(group, fields)
 		},
 	}
@@ -53,7 +49,7 @@ func NewGetCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.ExternalGroupDetailFieldList, "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

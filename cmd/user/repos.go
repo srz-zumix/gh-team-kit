@@ -11,12 +11,8 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type RepoOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewReposCmd() *cobra.Command {
-	opts := &RepoOptions{}
+	var opts render.RendererOptions
 	var archived cmdflags.MutuallyExclusiveBoolFlags
 	var fork cmdflags.MutuallyExclusiveBoolFlags
 	var mirror cmdflags.MutuallyExclusiveBoolFlags
@@ -86,7 +82,7 @@ func NewReposCmd() *cobra.Command {
 				return fmt.Errorf("failed to list repositories for user '%s': %w", username, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if nameOnly {
 				return renderer.RenderNames(repos)
 			}
@@ -99,7 +95,7 @@ func NewReposCmd() *cobra.Command {
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	cmdutil.StringSliceEnumFlag(cmd, &roles, "role", "r", nil, gh.PermissionsList, "List of permissions to filter repositories")
 	cmdutil.StringSliceEnumFlag(cmd, &visibilities, "visibility", "v", nil, gh.RepoVisibilityList, "List of visibility to filter repositories")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	f.BoolVar(&sources, "sources", false, "Include only source repositories")
 	archived.AddNoPrefixFlag(cmd, "archived", "Include only archived repositories", "Exclude archived repositories")

@@ -1,10 +1,12 @@
 package config
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"os"
 
+	"github.com/srz-zumix/go-gh-extension/pkg/render"
 	"gopkg.in/yaml.v3"
 )
 
@@ -58,8 +60,16 @@ func (c *OrganizationConfig) FindTeamConfigBySlug(slug string) *TeamConfig {
 	return nil
 }
 
-func (cfg *OrganizationConfig) WriteFile(output string) (err error) {
-	f, err := os.Create(output)
+func (cfg *OrganizationConfig) WriteFile(path string) error {
+	return writeConfigFile(path, cfg.Write)
+}
+
+func (cfg *OrganizationConfig) WriteMarkdownFile(path string) error {
+	return writeConfigFile(path, cfg.WriteMarkdown)
+}
+
+func writeConfigFile(path string, write func(io.Writer) error) (err error) {
+	f, err := os.Create(path)
 	if err != nil {
 		return fmt.Errorf("error creating output file: %w", err)
 	}
@@ -71,7 +81,7 @@ func (cfg *OrganizationConfig) WriteFile(output string) (err error) {
 			err = fmt.Errorf("write error: %w; error closing file: %v", err, closeErr)
 		}
 	}()
-	return cfg.Write(f)
+	return write(f)
 }
 
 func (cfg *OrganizationConfig) Write(w io.Writer) (err error) {
@@ -85,4 +95,12 @@ func (cfg *OrganizationConfig) Write(w io.Writer) (err error) {
 		}
 	}()
 	return encoder.Encode(cfg)
+}
+
+func (cfg *OrganizationConfig) WriteMarkdown(w io.Writer) error {
+	var content bytes.Buffer
+	if err := cfg.Write(&content); err != nil {
+		return err
+	}
+	return render.WriteMarkdownCodeBlock(w, "yaml", content.String())
 }

@@ -5,6 +5,7 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
@@ -14,7 +15,7 @@ import (
 // When --set is specified, the setting is updated and the result is displayed; otherwise the current value is displayed.
 func NewCanCreateTeamsCmd() *cobra.Command {
 	var owner string
-	var exporter cmdutil.Exporter
+	var opts render.RendererOptions
 	var setValue *bool
 
 	cmd := &cobra.Command{
@@ -46,7 +47,7 @@ func NewCanCreateTeamsCmd() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("failed to get can-create-teams setting: %w", err)
 			}
-			renderer := render.NewRenderer(exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderOrgMemberPrivileges(org, []string{"MEMBERS_CAN_CREATE_TEAMS"})
 		},
 	}
@@ -54,7 +55,7 @@ func NewCanCreateTeamsCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	cmdutil.NilBoolFlag(cmd, &setValue, "set", "", "Set whether members can create teams")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

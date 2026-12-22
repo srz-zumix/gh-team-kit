@@ -3,20 +3,16 @@ package user
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type CheckOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewCheckCmd creates a new `user check` command
 func NewCheckCmd() *cobra.Command {
-	opts := &CheckOptions{}
+	var opts render.RendererOptions
 	var exitCode bool
 	var repo string
 	var submodules bool
@@ -45,14 +41,16 @@ func NewCheckCmd() *cobra.Command {
 
 			ctx := cmd.Context()
 			hasPermissions := true
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if submodules {
 				repoPermissions, _hasPermissions, err := gh.CheckRepositoryPermissionWithSubmodules(ctx, client, repository, username)
 				if err != nil {
 					return fmt.Errorf("error checking repository permission for user '%s' (submodules): %w", username, err)
 				}
 				hasPermissions = _hasPermissions
-				_ = renderer.RenderPermissions(repoPermissions) // nolint:errcheck
+				if err := renderer.RenderPermissions(repoPermissions); err != nil {
+					return fmt.Errorf("failed to render repository permissions: %w", err)
+				}
 			} else {
 				permission, err := gh.GetRepositoryPermission(ctx, client, repository, username)
 				if err != nil {
@@ -62,7 +60,9 @@ func NewCheckCmd() *cobra.Command {
 					hasPermissions = false
 				}
 
-				_ = renderer.RenderPermission(permission) // nolint:errcheck
+				if err := renderer.RenderPermission(permission); err != nil {
+					return fmt.Errorf("failed to render repository permission: %w", err)
+				}
 			}
 
 			if !hasPermissions && exitCode {
@@ -78,7 +78,7 @@ func NewCheckCmd() *cobra.Command {
 	f.BoolVar(&exitCode, "exit-code", false, "Return an exit code of 1 if the user has no permissions")
 	f.BoolVar(&submodules, "submodules", false, "Also check permissions for submodules")
 	f.StringVarP(&repo, "repo", "R", "", "The repository in the format 'owner/repo'")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

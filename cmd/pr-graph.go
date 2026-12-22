@@ -18,12 +18,8 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type PrGraphOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewPrGraphCmd() *cobra.Command {
-	opts := &PrGraphOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var state string
 	var since string
@@ -55,7 +51,6 @@ func NewPrGraphCmd() *cobra.Command {
 	var allowUsers []string
 	var userAllowlist string
 	var excludeDeleted bool
-	var exportFormat string
 
 	cmd := &cobra.Command{
 		Use:   "pr-graph [<[HOST/]OWNER/REPO>...]",
@@ -201,8 +196,8 @@ Only activity that reached GitHub through a pull request is analyzed: direct pus
 				return fmt.Errorf("failed to analyze pull request activity: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
-			return prgraph.Render(renderer, exportFormat, graph)
+			renderer := render.NewRenderer(render.RendererOptions{Exporter: opts.Exporter})
+			return prgraph.Render(renderer, opts.Format, graph)
 		},
 	}
 
@@ -239,7 +234,7 @@ Only activity that reached GitHub through a pull request is analyzed: direct pus
 	f.IntVar(&coChangeMaxFiles, "co-change-max-files", 50, "Skip co-change edges for pull requests touching more than this many paths (0 = unlimited)")
 	f.StringSliceVar(&allowUsers, "allow-user", nil, "Keep only these users in the graph, dropping others even as pull request authors (repeat or comma-separate)")
 	f.StringVar(&userAllowlist, "user-allowlist", "", "Read allowed logins from a file, one per line; blank lines, \"#\" comments and a leading \"@\" are ignored")
-	_ = cmdflags.AddFormatFlags(cmd, &opts.Exporter, &exportFormat, "mermaid", []string{"dot", "markdown", "mermaid"})
+	cmdflags.AddFormatFlags(cmd, &opts, "mermaid", []string{"dot", render.FormatMarkdown, render.FormatMarkdownShort, "mermaid"})
 
 	return cmd
 }

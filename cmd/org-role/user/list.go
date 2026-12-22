@@ -3,7 +3,6 @@ package user
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-team-kit/pkg/userfilter"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
@@ -12,12 +11,8 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var opts render.RendererOptions
 	var nameOnly bool
 	var owner string
 	var details bool
@@ -63,7 +58,7 @@ func NewListCmd() *cobra.Command {
 				}
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if nameOnly {
 				return renderer.RenderNames(users)
 			}
@@ -82,7 +77,7 @@ func NewListCmd() *cobra.Command {
 	f.BoolVar(&nameOnly, "name-only", false, "Output only user names")
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	suspended.AddNoPrefixFlag(cmd, "suspended", "Output only suspended members", "Exclude suspended members")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

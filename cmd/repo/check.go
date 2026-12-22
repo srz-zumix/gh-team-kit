@@ -3,19 +3,15 @@ package repo
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type CheckOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewCheckCmd() *cobra.Command {
-	opts := &CheckOptions{}
+	var opts render.RendererOptions
 	var repo string
 	var exitCode bool
 	var submodules bool
@@ -42,7 +38,7 @@ func NewCheckCmd() *cobra.Command {
 
 			ctx := cmd.Context()
 			hasPermission := false
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if submodules {
 				teamRepos, _hasPermission, err := gh.CheckTeamPermissionsWithSubmodules(ctx, client, repository, teamSlug)
 				if err != nil {
@@ -50,7 +46,9 @@ func NewCheckCmd() *cobra.Command {
 				}
 
 				hasPermission = _hasPermission
-				_ = renderer.RenderPermissions(teamRepos) // nolint:errcheck
+				if err := renderer.RenderPermissions(teamRepos); err != nil {
+					return fmt.Errorf("failed to render team permissions: %w", err)
+				}
 			} else {
 				teamRepo, _hasPermission, err := gh.CheckTeamPermissions(ctx, client, repository, teamSlug)
 				if err != nil {
@@ -58,7 +56,9 @@ func NewCheckCmd() *cobra.Command {
 				}
 
 				hasPermission = _hasPermission
-				_ = renderer.RenderPermission(teamRepo) // nolint:errcheck
+				if err := renderer.RenderPermission(teamRepo); err != nil {
+					return fmt.Errorf("failed to render team permission: %w", err)
+				}
 			}
 
 			if !hasPermission && exitCode {
@@ -73,7 +73,7 @@ func NewCheckCmd() *cobra.Command {
 	f.BoolVar(&exitCode, "exit-code", false, "Exit with a status code based on the result")
 	f.BoolVar(&submodules, "submodules", false, "Also check permissions for submodules")
 	f.StringVarP(&repo, "repo", "R", "", "The repository in the format 'owner/repo'")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

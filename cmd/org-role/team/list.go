@@ -3,19 +3,15 @@ package team
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var nameOnly bool
 
@@ -43,7 +39,7 @@ func NewListCmd() *cobra.Command {
 				return fmt.Errorf("failed to list teams assigned to role '%s': %w", role, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if nameOnly {
 				return renderer.RenderNames(teams)
 			}
@@ -54,7 +50,7 @@ func NewListCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.BoolVar(&nameOnly, "name-only", false, "Output only team names")
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

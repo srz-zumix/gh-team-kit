@@ -411,6 +411,31 @@ func TestAccessCopyDryRunWithoutChanges(t *testing.T) {
 	}
 }
 
+func TestAccessCopyMarkdownPlan(t *testing.T) {
+	server, fixture := newAccessCopyFixtureServer(t)
+	defer server.Close()
+	t.Setenv("GH_CONFIG_DIR", t.TempDir())
+	t.Setenv("GH_HOST", "github.com")
+	t.Setenv("GH_TOKEN", "test-token")
+	t.Setenv("GITHUB_API_URL", server.URL)
+
+	args := []string{"example-org/source-team", "example-org/destination-team", "--format", "markdown"}
+	stdout, stderr, status := runAccessCopy(t, append(slices.Clone(args), "--dryrun")...)
+	if status != 0 || !strings.Contains(stdout, "\n|:") || !strings.Contains(stdout, "direct-only") {
+		t.Fatalf("expected a Markdown plan, got status %d, stdout %q, stderr %q", status, stdout, stderr)
+	}
+	for _, request := range fixture.snapshot() {
+		if request.method == http.MethodPut {
+			t.Fatalf("Markdown plan applied a grant: %#v", request)
+		}
+	}
+
+	stdout, stderr, status = runAccessCopy(t, args...)
+	if status != 0 || stdout != "" {
+		t.Fatalf("expected apply to produce no plan, got status %d, stdout %q, stderr %q", status, stdout, stderr)
+	}
+}
+
 func TestAccessCopyAppliesOnlyValidatedPrefixOnLookupError(t *testing.T) {
 	server, fixture := newAccessCopyFixtureServer(t)
 	defer server.Close()

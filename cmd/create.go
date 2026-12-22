@@ -5,18 +5,16 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/gh-team-kit/internal/output"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type CreateOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewCreateCmd() *cobra.Command {
-	opts := &CreateOptions{}
+	var opts render.RendererOptions
 	var description string
 	var disableNotification bool
 	var owner string
@@ -56,9 +54,9 @@ func NewCreateCmd() *cobra.Command {
 				return fmt.Errorf("failed to create team: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
-			if opts.Exporter != nil {
-				return renderer.RenderExportedData(team)
+			renderer := render.NewRenderer(opts)
+			if renderer.HasExporter() || renderer.Markdown {
+				return output.RenderTeam(renderer, team)
 			}
 
 			logger.Info("Team created successfully.", "team-slug", team.GetSlug())
@@ -72,7 +70,7 @@ func NewCreateCmd() *cobra.Command {
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	f.StringVarP(&parentTeamSlug, "parent", "p", "", "Slug of the parent team")
 	cmdutil.StringEnumFlag(cmd, &privacy, "privacy", "", "closed", []string{"closed", "secret"}, "Privacy level of the team")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

@@ -219,6 +219,19 @@ func TestAccessDiffInheritedPermissions(t *testing.T) {
 			wantExit:    1,
 		},
 		{
+			name:        "Markdown wraps the diff and preserves the exit code",
+			args:        []string{"example-org/team-a", "example-org/team-b", "shared", "--no-inherit", "--exit-code", "--format", "markdown"},
+			wantOutput:  []string{"```diff\n" + directSharedBlock, "\n```\n"},
+			avoidOutput: []string{"example-org/direct-a", "example-org/inherited-a"},
+			wantExit:    1,
+		},
+		{
+			name:            "Markdown with no differences stays empty",
+			args:            []string{"example-org/team-a", "example-org/team-a", "--format", "md"},
+			wantEmptyOutput: true,
+			wantLog:         noDifferencesLog,
+		},
+		{
 			name:            "filtered inherited difference is ignored",
 			args:            []string{"example-org/team-a", "example-org/team-b", "inherited-a", "--no-inherit", "--exit-code"},
 			wantEmptyOutput: true,

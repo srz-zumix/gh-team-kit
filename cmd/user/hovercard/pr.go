@@ -3,19 +3,15 @@ package hovercard
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type PrOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewPrCmd() *cobra.Command {
-	opts := &PrOptions{}
+	var opts render.RendererOptions
 	var repo string
 	cmd := &cobra.Command{
 		Use:   "pr <pr-number> [username]",
@@ -49,13 +45,13 @@ func NewPrCmd() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("failed to get hovercard for user '%s': %w", username, err)
 			}
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderHovercard(hovercard)
 		},
 	}
 
 	f := cmd.Flags()
 	f.StringVarP(&repo, "repo", "R", "", "Repository in the format 'owner/repo'")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 	return cmd
 }

@@ -5,20 +5,16 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// FindOptions holds format flags for the find command.
-type FindOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewFindCmd creates a new cobra.Command for finding the external group connected to a team.
 func NewFindCmd() *cobra.Command {
-	opts := &FindOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var fields []string
 
@@ -48,7 +44,7 @@ func NewFindCmd() *cobra.Command {
 				return nil
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderExternalGroup(group, fields)
 		},
 	}
@@ -56,7 +52,7 @@ func NewFindCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.ExternalGroupDetailFieldList, "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

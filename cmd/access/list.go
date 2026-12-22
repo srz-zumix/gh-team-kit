@@ -5,18 +5,14 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// ListOptions contains output settings for the access list command.
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var opts render.RendererOptions
 	var nameOnly bool
 	var noInherit bool
 	var owner string
@@ -41,7 +37,7 @@ func NewListCmd() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("failed to list repositories for team %s: %w", teamSlug, err)
 			}
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if nameOnly {
 				return renderer.RenderNames(repos)
 			}
@@ -54,6 +50,6 @@ func NewListCmd() *cobra.Command {
 	f.BoolVar(&noInherit, "no-inherit", false, "Disable inherited permissions")
 	f.StringVar(&owner, "owner", "", "Default organization ([HOST/]OWNER)")
 	cmdutil.StringSliceEnumFlag(cmd, &roles, "role", "r", nil, gh.PermissionsList, "List of permissions to filter repositories")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 	return cmd
 }

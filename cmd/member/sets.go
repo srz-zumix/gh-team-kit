@@ -13,8 +13,8 @@ import (
 )
 
 type SetsOptions struct {
-	Exporter cmdutil.Exporter
-	Sets     gh.SetsOperationFunc
+	render.RendererOptions
+	Sets gh.SetsOperationFunc
 }
 
 // NewSetsCmd creates the `member sets` command
@@ -124,7 +124,7 @@ Special team slugs:
 			}
 
 			// Use the renderer to output the result
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts.RendererOptions)
 			if nameOnly {
 				return renderer.RenderNames(result)
 			}
@@ -142,7 +142,7 @@ Special team slugs:
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	suspended.AddNoPrefixFlag(cmd, "suspended", "Output only suspended members", "Exclude suspended members")
 	cmdutil.StringSliceEnumFlag(cmd, &roles, "role", "r", nil, gh.TeamMembershipList, "List of roles to filter members")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts.RendererOptions)
 
 	return cmd
 }

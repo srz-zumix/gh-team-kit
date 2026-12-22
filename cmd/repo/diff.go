@@ -6,21 +6,18 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
-
-type DiffOptions struct {
-	Exporter cmdutil.Exporter
-}
 
 func commandBuilder(left, right string, target string) string {
 	return fmt.Sprintf("gh team-kit repo diff %s %s %s", left, right, target)
 }
 
 func NewDiffCmd() *cobra.Command {
-	opts := &DiffOptions{}
+	var opts render.RendererOptions
 	var colorFlag string
 	var exitCode bool
 	var owner string
@@ -82,9 +79,11 @@ func NewDiffCmd() *cobra.Command {
 				return fmt.Errorf("error comparing team permissions: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			renderer.SetColor(colorFlag)
-			renderer.RenderDiff(differences, repo1Parsed, repo2Parsed, commandBuilder)
+			if err := renderer.RenderDiff(differences, repo1Parsed, repo2Parsed, commandBuilder); err != nil {
+				return fmt.Errorf("failed to render repository differences: %w", err)
+			}
 
 			if exitCode && len(differences) > 0 {
 				cmd.SilenceErrors = true
@@ -99,7 +98,7 @@ func NewDiffCmd() *cobra.Command {
 	cmdutil.StringEnumFlag(cmd, &colorFlag, "color", "", render.ColorFlagAuto, render.ColorFlags, "Use color in diff output")
 	f.BoolVar(&exitCode, "exit-code", false, "Return exit code 1 if there are differences")
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

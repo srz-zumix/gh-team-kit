@@ -20,6 +20,20 @@ Commands are grouped by area:
 
 ## Global Options
 
+### Output Formats
+
+Every command that exposes `--format` accepts `markdown` (or `md`) and `json`.
+Omitting `--format` keeps that command's default output. Markdown uses tables
+for tabular results and bullet lists with `--name-only`. Diffs, trees, and
+structured results without a table use fenced code blocks. Commands that only
+format dry-run plans still require `--dryrun` for formatted output.
+`--jq` and `--template` both require `--format json`.
+
+```sh
+gh team-kit user teams --format markdown
+gh team-kit access diff team-a team-b --format markdown
+```
+
 ### Read-Only Mode
 
 ```sh
@@ -72,7 +86,8 @@ For detailed setup instructions, see the [Shell Completion guide in go-gh-extens
 ### Create a new team
 
 ```sh
-gh team-kit create <name> --description <description> --parent <parent-team-slug>
+gh team-kit create <name> --description <description> \
+  --parent <parent-team-slug> [--format <json|markdown|md>]
 ```
 
 Create a new team in the specified organization with various options such as description, privacy, and notification settings.
@@ -88,7 +103,7 @@ Delete a specified team from the organization. Ensure that the team is no longer
 ### Display a team hierarchy in a tree structure
 
 ```sh
-gh team-kit tree [team-slug]
+gh team-kit tree [team-slug] [--format <json|markdown|md>]
 ```
 
 Display a team hierarchy in a tree structure based on the team's slug.
@@ -96,7 +111,7 @@ Display a team hierarchy in a tree structure based on the team's slug.
 ### Get a team by its slug
 
 ```sh
-gh team-kit get [team-slug...]
+gh team-kit get [team-slug...] [--format <json|markdown|md>]
 ```
 
 Retrieve details of a team using the team's slug.
@@ -104,7 +119,7 @@ Retrieve details of a team using the team's slug.
 ### List all teams in the organization
 
 ```sh
-gh team-kit list [owner]
+gh team-kit list [owner] [--format <json|markdown|md>]
 ```
 
 Retrieve and display a list of all teams in the specified organization. You can optionally filter the results by repository.
@@ -112,7 +127,7 @@ Retrieve and display a list of all teams in the specified organization. You can 
 ### Move a team to a new parent
 
 ```sh
-gh team-kit move <team-slug> [new-parent-slug]
+gh team-kit move <team-slug> [new-parent-slug] [--format <json|markdown|md>]
 ```
 
 Change the parent of an existing team in the specified organization to a new parent team. If no new parent is specified, the team will be moved to the root level.
@@ -120,7 +135,7 @@ Change the parent of an existing team in the specified organization to a new par
 ### Rename an existing team
 
 ```sh
-gh team-kit rename <team-slug> <new-name>
+gh team-kit rename <team-slug> <new-name> [--format <json|markdown|md>]
 ```
 
 Rename an existing team in the specified organization to a new name.
@@ -128,7 +143,8 @@ Rename an existing team in the specified organization to a new name.
 ### Update a team
 
 ```sh
-gh team-kit update <team-slug> --description <new-description> --parent <parent-team-slug>
+gh team-kit update <team-slug> --description <new-description> \
+  --parent <parent-team-slug> [--format <json|markdown|md>]
 ```
 
 Update the details of an existing team in the specified organization, such as its description or settings.
@@ -138,7 +154,8 @@ Update the details of an existing team in the specified organization, such as it
 ### Add a member to a team
 
 ```sh
-gh team-kit member add <team-slug> <username...> [role]
+gh team-kit member add <team-slug> <username...> [--role <member|maintainer>] \
+  [--format <json|markdown|md>]
 ```
 
 Add a specified user to the specified team in the organization. Optionally specify the role (default: member).
@@ -154,7 +171,7 @@ Check if a user is a member of a team.
 ### Change the role of a user in a team
 
 ```sh
-gh team-kit member role <team-slug> <username> <role>
+gh team-kit member role <team-slug> <username> <role> [--format <json|markdown|md>]
 ```
 
 Change the role of a specified user in the specified team. Valid roles are: `member`, `maintainer`.
@@ -162,15 +179,27 @@ Change the role of a specified user in the specified team. Valid roles are: `mem
 ### List members of a team
 
 ```sh
-gh team-kit member list <team-slug>
+gh team-kit member list <team-slug> [--format <json|markdown|md>]
 ```
 
 List all members of the specified team in the organization.
 
+### List members who belong only to a team
+
+```sh
+gh team-kit member only <team-slug> [--owner <[HOST/]OWNER>] \
+  [--details] [--name-only] [--role <role>] [--suspended|--no-suspended] \
+  [--format <json|markdown|md>]
+```
+
+List users who belong to the specified team and no other team in its
+organization. `--owner` defaults to the current repository owner.
+Details, names-only output, and filters are off by default.
+
 ### Randomly pick members from a team
 
 ```sh
-gh team-kit member pick <team-slug> [count]
+gh team-kit member pick <team-slug> [count] [--format <json|markdown|md>]
 ```
 
 Randomly select a specified number of members from the team. If count is 0 (default), all members are returned. If count is negative, it picks (total members - |count|) members.
@@ -178,7 +207,8 @@ Randomly select a specified number of members from the team. If count is 0 (defa
 ### Perform set operations on two teams members
 
 ```sh
-gh team-kit member sets <[[HOST/]OWNER/]team-slug1> <|,&,-,^> <[[HOST/]OWNER/]team-slug2>
+gh team-kit member sets <[[HOST/]OWNER/]team-slug1> <|,&,-,^> \
+  <[[HOST/]OWNER/]team-slug2> [--format <json|markdown|md>]
 ```
 
 Perform set operations on the members of two teams. The operation can be union (`|`), intersection (`&`), difference (`-`), or symmetric difference (`^`).
@@ -187,27 +217,27 @@ Perform set operations on the members of two teams. The operation can be union (
 
 ```sh
 gh team-kit member sync <[[HOST/]OWNER/]src-team-slug> <[[HOST/]OWNER/]dst-team-slug> \
-  [-n|--dryrun] [--format json] [--jq <expression>] [--template <string>]
+  [-n|--dryrun] [--format <json|markdown|md>] [--jq <expression>] [--template <string>]
 ```
 
 Sync members from the source team to the destination team. Members in the source team will be added
 to the destination team, and members not in the source team will be removed. `--dryrun` defaults to
 `false`; when enabled, it displays planned changes without applying them. For dry-run output,
-`--format` defaults to table output and accepts `json`; `--jq` and `--template` default to empty and
-require `--format json`.
+`--format` defaults to table output and accepts `json`, `markdown`, or `md`.
+`--jq` and `--template` default to empty and require `--format json`.
 
 ### Copy members from one team to another
 
 ```sh
 gh team-kit member copy <[[HOST/]OWNER/]src-team-slug> <[[HOST/]OWNER/]dst-team-slug> \
-  [-n|--dryrun] [--format json] [--jq <expression>] [--template <string>]
+  [-n|--dryrun] [--format <json|markdown|md>] [--jq <expression>] [--template <string>]
 ```
 
 Copy members from the source team to the destination team. Members in the source team will be added
 to the destination team, but no members will be removed. `--dryrun` defaults to `false`; when
 enabled, it displays planned changes without applying them. For dry-run output, `--format` defaults
-to table output and accepts `json`; `--jq` and `--template` default to empty and require
-`--format json`.
+to table output and accepts `json`, `markdown`, or `md`. `--jq` and `--template`
+default to empty and require `--format json`.
 
 ### Remove a member from a team
 
@@ -237,7 +267,7 @@ repository organization.
 
 ```sh
 gh team-kit access diff <team-slug1> <team-slug2> [repository...] \
-  [--color <auto|always|never>] [--exit-code] [--format json] \
+  [--color <auto|always|never>] [--exit-code] [--format <json|markdown|md>] \
   [--jq <expression>] [--no-inherit] [--owner <[HOST/]OWNER>] \
   [--template <string>]
 ```
@@ -246,22 +276,23 @@ Compare the repositories and permissions associated with two teams. By default,
 inherited permissions are included; use `--no-inherit` to compare only direct
 permissions for both teams. `access copy` does not remove destination-only
 grants, so differences can remain after copying. When the selected repositories
-have no differences, plain text output is empty and an info-level message is
-logged to standard error unless suppressed by `--log-level`. JSON output is an
+have no differences, plain text and Markdown output are empty. An info-level
+message goes to stderr unless suppressed by `--log-level`. JSON output is an
 empty array before applying a jq filter or template. Repository filters are
 optional. `--color` defaults to `auto`, while `--exit-code` and `--no-inherit`
 default to `false`. `--owner` defaults to the current repository organization.
-`--format` defaults to diff text and accepts `json`; `--jq` and `--template`
-default to empty and require `--format json`. Fully qualified team arguments can
-specify separate organizations or hosts. The former top-level `gh team-kit diff`
-command has moved here.
+`--format` defaults to diff text and accepts `json`, `markdown`, or `md`.
+`--jq` and `--template` default to empty and require `--format json`.
+Fully qualified team arguments can specify separate organizations or hosts.
+The former top-level `gh team-kit diff` command has moved here.
 
 ### Copy repository access between teams
 
 ```sh
 gh team-kit access copy <src-team-slug> <dst-team-slug> [-n|--dryrun] \
-  [--effective | --include-inherited] [-f|--force] [--format json] \
-  [--jq <expression>] [--owner <[HOST/]OWNER>] [--template <string>]
+  [--effective | --include-inherited] [-f|--force] \
+  [--format <json|markdown|md>] [--jq <expression>] [--owner <[HOST/]OWNER>] \
+  [--template <string>]
 ```
 
 Copy the source team's direct repository permissions without removing other
@@ -302,8 +333,8 @@ later destination-repository lookup fails.
 `--include-inherited` and `--effective` are mutually exclusive and default to
 `false`. `--force` and `--dryrun` default to `false`; `--dryrun` displays
 planned changes without applying them. For dry-run output, `--format` defaults
-to table output and accepts `json`; `--jq` and `--template` default to empty
-and require `--format json`. `--owner` is optional and defaults to the current
+to table output and accepts `json`, `markdown`, or `md`. `--jq` and `--template`
+default to empty and require `--format json`. `--owner` defaults to the current
 repository organization. Fully qualified team arguments can specify separate
 organizations or hosts.
 
@@ -311,7 +342,8 @@ organizations or hosts.
 
 ```sh
 gh team-kit access list <team-slug> [--name-only] [--no-inherit] \
-  [-r|--role <permission[,permission...]>] [--owner <[HOST/]OWNER>]
+  [-r|--role <permission[,permission...]>] [--owner <[HOST/]OWNER>] \
+  [--format <json|markdown|md>]
 ```
 
 List repositories accessible to the team. `--name-only`, `--no-inherit`, and `--role` are optional;
@@ -332,8 +364,9 @@ organization. `--owner` is optional and defaults to the current repository organ
 
 ```sh
 gh team-kit access sync <src-team-slug> <dst-team-slug> [-n|--dryrun] \
-  [--effective | --include-inherited] [-f|--force] [--format json] \
-  [--jq <expression>] [--owner <[HOST/]OWNER>] [--template <string>]
+  [--effective | --include-inherited] [-f|--force] \
+  [--format <json|markdown|md>] [--jq <expression>] [--owner <[HOST/]OWNER>] \
+  [--template <string>]
 ```
 
 Synchronize the destination team's direct permissions with the source team's
@@ -381,9 +414,9 @@ and discrepancies or remaining inherited access are reported.
 `false`. `--force` and `--dryrun` default to `false`; `--dryrun` displays
 planned changes without applying them. `--owner` is optional and defaults to
 the current repository organization. For dry-run output, `--format` defaults
-to table output and accepts `json`; `--jq` and `--template` default to empty
-and require `--format json`. Fully qualified team arguments can specify separate
-organizations or hosts.
+to table output and accepts `json`, `markdown`, or `md`. `--jq` and `--template`
+default to empty and require `--format json`. Fully qualified team arguments
+can specify separate organizations or hosts.
 
 ## Repository Management
 
@@ -398,7 +431,7 @@ Add a specified repository to the specified team in the organization.
 ### Check team permissions for a repository
 
 ```sh
-gh team-kit repo check <team-slug>
+gh team-kit repo check <team-slug> [--format <json|markdown|md>]
 ```
 
 Checks whether a team has admin, push, maintain, triage, pull, or none permission for a repository.
@@ -406,7 +439,7 @@ Checks whether a team has admin, push, maintain, triage, pull, or none permissio
 ### Compare team permissions between two repositories
 
 ```sh
-gh team-kit repo diff <repo1> <repo2> [team-slug...]
+gh team-kit repo diff <repo1> <repo2> [team-slug...] [--format <json|markdown|md>]
 ```
 
 Compare the team permissions between two repositories and display the differences.
@@ -415,19 +448,20 @@ Compare the team permissions between two repositories and display the difference
 
 ```sh
 gh team-kit repo copy <dst-repository...> [--dst-host <host>] [-n|--dryrun] [-f|--force] \
-  [--format json] [--jq <expression>] [-R|--repo <[HOST/]OWNER/REPO>] [--template <string>]
+  [--format <json|markdown|md>] [--jq <expression>] [-R|--repo <[HOST/]OWNER/REPO>] [--template <string>]
 ```
 
 Copy teams and permissions from a source repository to multiple destination repositories. `--dryrun`
 defaults to `false` and displays planned changes without applying them. `--force` defaults to
 `false`; `--dst-host` is optional and overrides the host of every destination (when omitted, each destination uses its own `HOST/` prefix, or the GitHub CLI default host for `OWNER/REPO`, not the source host); `--repo` is optional
 and defaults to the current repository. For dry-run output, `--format` defaults to table output and
-accepts `json`; `--jq` and `--template` default to empty and require `--format json`.
+accepts `json`, `markdown`, or `md`. `--jq` and `--template` default to empty
+and require `--format json`.
 
 ### List teams for a repository
 
 ```sh
-gh team-kit repo list [--repo <[HOST/]OWNER/REPO>] [--name-only]
+gh team-kit repo list [--repo <[HOST/]OWNER/REPO>] [--name-only] [--format <json|markdown|md>]
 ```
 
 List teams with access to the repository and their permissions. If `--repo` is omitted, the current
@@ -446,13 +480,13 @@ Remove a specified repository from the specified team in the organization.
 
 ```sh
 gh team-kit repo sync <dst-repository...> [--dst-host <host>] [-n|--dryrun] \
-  [--format json] [--jq <expression>] [-R|--repo <[HOST/]OWNER/REPO>] [--template <string>]
+  [--format <json|markdown|md>] [--jq <expression>] [-R|--repo <[HOST/]OWNER/REPO>] [--template <string>]
 ```
 
 Synchronize teams and permissions from a source repository to multiple destination repositories.
 `--dryrun` defaults to `false` and displays planned changes without applying them; `--dst-host` is
 optional and overrides the host of every destination (when omitted, each destination uses its own `HOST/` prefix, or the GitHub CLI default host for `OWNER/REPO`, not the source host); `--repo` is optional and defaults to the current
-repository. For dry-run output, `--format` defaults to table output and accepts `json`; `--jq` and
+repository. For dry-run output, `--format` defaults to table output and accepts `json`, `markdown`, or `md`; `--jq` and
 `--template` default to empty and require `--format json`.
 
 ## User Management
@@ -460,7 +494,7 @@ repository. For dry-run output, `--format` defaults to table output and accepts 
 ### Add a user to the organization
 
 ```sh
-gh team-kit user add <username>
+gh team-kit user add <username> [--format <json|markdown|md>]
 ```
 
 Add a specified user to the organization.
@@ -509,7 +543,7 @@ Specify `-` as `<input>` to read from stdin.
 ### Create a user mapping file between source and target organizations
 
 ```sh
-gh team-kit user map <target> [--owner <[HOST/]OWNER>] [--output <file>] [--all] [--no-suspended] [--format <json|yaml>]
+gh team-kit user map <target> [--owner <[HOST/]OWNER>] [--output <file>] [--all] [--no-suspended] [--format <json|yaml|markdown|md>]
 ```
 
 Generate a YAML mapping file that correlates users by their public email between a source organization (`--owner`) and a target organization (positional argument).
@@ -535,12 +569,12 @@ users:
 | `--emu` | `false` | Compact matched pairs sharing the same base login into a single regex entry. Supports: both logins have a slug (`alice_corp`→`alice_new` ⇒ `(.+)_corp`→`$1_new`), src-only slug (`alice_corp`→`alice` ⇒ `(.+)_corp`→`$1`), dst-only slug (`alice`→`alice_new` ⇒ `(.+)`→`$1_new`). Pairs whose base names differ or have an empty dst are kept as exact entries. |
 | `--no-suspended` | `false` | Exclude suspended users from source and target before matching |
 | `--quiet` | `false` | Suppress warnings for source users with no matching target user |
-| `--format <json\|yaml>` | — | Output format: `json` or `yaml` (mutually exclusive with `--output`) |
+| `--format <json\|yaml\|markdown\|md>` | table | Format stdout (mutually exclusive with `--output`) |
 
 ### List all users in the organization
 
 ```sh
-gh team-kit user list
+gh team-kit user list [--format <json|markdown|md>]
 ```
 
 Retrieve and display a list of all users in the organization.
@@ -548,7 +582,7 @@ Retrieve and display a list of all users in the organization.
 ### List outside collaborators of the organization
 
 ```sh
-gh team-kit user collaborator list [[HOST/]OWNER] [--filter <all|2fa_disabled|2fa_insecure>] [--details] [--name-only] [--suspended|--no-suspended] [--field <field>...] [--format json]
+gh team-kit user collaborator list [[HOST/]OWNER] [--filter <all|2fa_disabled|2fa_insecure>] [--details] [--name-only] [--suspended|--no-suspended] [--field <field>...] [--format <json|markdown|md>] [-q|--jq <expression>] [-t|--template <string>]
 ```
 
 List all outside collaborators of the specified organization. `[[HOST/]OWNER]` is optional and defaults to the current repository owner.
@@ -559,7 +593,7 @@ Use `--filter` to list only outside collaborators without two-factor authenticat
 | `--details`, `-d` | `false` | Include detailed information about outside collaborators |
 | `--field <field>` | — | Fields to display: `USERNAME`, `LOGIN`, `ROLE`, `EMAIL`, `SUSPENDED`, `URL`, `NAME`, `TEAM` |
 | `--filter <all\|2fa_disabled\|2fa_insecure>` | `all` | Filter outside collaborators by two-factor authentication status |
-| `--format <json>` | — | Output format |
+| `--format <json\|markdown\|md>` | Plain text | JSON or Markdown |
 | `--jq`, `-q` | — | Filter JSON output using a jq expression (requires `--format json`) |
 | `--name-only` | `false` | Output only outside collaborator names |
 | `--no-suspended` | `false` | Exclude suspended outside collaborators |
@@ -569,10 +603,20 @@ Use `--filter` to list only outside collaborators without two-factor authenticat
 ### List user repositories
 
 ```sh
-gh team-kit user repos [username]
+gh team-kit user repos [username] [--format <json|markdown|md>]
 ```
 
 Retrieve and display a list of repositories that a specified user has access to, including their roles and permissions.
+
+### List user teams
+
+```sh
+gh team-kit user teams [username] [--owner <[HOST/]OWNER>] \
+  [--name-only] [--format <json|markdown|md>]
+```
+
+List teams for the specified user. Without `username` or `--owner`, list
+the authenticated user's teams. `--name-only` defaults to `false`.
 
 ### Remove a user from the organization
 
@@ -599,7 +643,7 @@ At least one `<username>` is required.
 ### Change the role of a user in a orgnization
 
 ```sh
-gh team-kit user role <username> <role>
+gh team-kit user role <username> <role> [--format <json|markdown|md>]
 ```
 
 Change the role of a specified user in the organization. Valid roles include `member` and `admin`.
@@ -607,7 +651,7 @@ Change the role of a specified user in the organization. Valid roles include `me
 ### Search GitHub users
 
 ```sh
-gh team-kit user search <query>
+gh team-kit user search <query> [--format <json|markdown|md>]
 ```
 
 Search for GitHub users by query string.
@@ -616,19 +660,19 @@ Search for GitHub users by query string.
 
 ```sh
 # Basic hovercard
-gh team-kit user hovercard get <username>
+gh team-kit user hovercard get <username> [--format <json|markdown|md>]
 
 # Issue hovercard
-gh team-kit user hovercard issue <username> <issue-number>
+gh team-kit user hovercard issue <username> <issue-number> [--format <json|markdown|md>]
 
 # Organization hovercard
-gh team-kit user hovercard org <username> <org>
+gh team-kit user hovercard org <username> <org> [--format <json|markdown|md>]
 
 # Pull request hovercard
-gh team-kit user hovercard pr <username> <pr-number>
+gh team-kit user hovercard pr <username> <pr-number> [--format <json|markdown|md>]
 
 # Repository hovercard
-gh team-kit user hovercard repo <username> <repo>
+gh team-kit user hovercard repo <username> <repo> [--format <json|markdown|md>]
 ```
 
 Retrieve contextual hovercard information for a user. Use each subcommand for different contexts (basic, issue, organization, pull request, repository).
@@ -636,7 +680,7 @@ Retrieve contextual hovercard information for a user. Use each subcommand for di
 ### Add a user as a collaborator to a repository
 
 ```sh
-gh team-kit repo user add <username> <permission>
+gh team-kit repo user add <username> <permission> [--format <json|markdown|md>]
 ```
 
 Add a specified user as a collaborator to a repository with a given permission (`admin`, `maintain`, `push`, `triage`, `pull`).
@@ -644,7 +688,7 @@ Add a specified user as a collaborator to a repository with a given permission (
 ### Check user permissions for a repository
 
 ```sh
-gh team-kit repo user check <username>
+gh team-kit repo user check <username> [--format <json|markdown|md>]
 ```
 
 Check the permissions of a specified user for a repository.
@@ -653,7 +697,7 @@ Check the permissions of a specified user for a repository.
 
 ```sh
 gh team-kit repo user copy <dst-repository...> [--dst-host <host>] [-n|--dryrun] [-f|--force] \
-  [--format json] [--jq <expression>] [-R|--repo <[HOST/]OWNER/REPO>] [--template <string>]
+  [--format <json|markdown|md>] [--jq <expression>] [-R|--repo <[HOST/]OWNER/REPO>] [--template <string>]
 ```
 
 Copy direct user collaborator permissions from the source repository to multiple destination
@@ -662,14 +706,15 @@ different permission on the destination, the command fails unless `--force` (or 
 `--dryrun` and `--force` default to `false`; `--dryrun` displays planned changes without applying
 them. `--dst-host` is optional and overrides the host of every destination (when omitted, each destination uses its own `HOST/` prefix, or the GitHub CLI default host for `OWNER/REPO`, not the source host); `--repo` is optional and
 defaults to the current repository. For dry-run output, `--format` defaults to table output and
-accepts `json`; `--jq` and `--template` default to empty and require `--format json`.
+accepts `json`, `markdown`, or `md`. `--jq` and `--template` default to empty
+and require `--format json`.
 
 | Flag | Default | Description |
 | --- | --- | --- |
 | `--dst-host <host>` | (destination host, or GitHub CLI default host) | Destination host for cross-host copy |
 | `--dryrun` / `-n` | `false` | Display planned changes without applying them |
 | `--force` / `-f` | `false` | Overwrite existing permissions if they differ |
-| `--format <format>` | table | Output format; `json` enables JSON output |
+| `--format <format>` | table | `json`, `markdown`, or `md` |
 | `--jq <expression>` / `-q` | empty | Filter JSON output; requires `--format json` |
 | `--repo <[HOST/]OWNER/REPO>` / `-R` | current repository | Source repository |
 | `--template <string>` / `-t` | empty | Format JSON output; requires `--format json` |
@@ -677,7 +722,7 @@ accepts `json`; `--jq` and `--template` default to empty and require `--format j
 ### List users with access to a repository
 
 ```sh
-gh team-kit repo user list
+gh team-kit repo user list [--format <json|markdown|md>]
 ```
 
 List all collaborators for the specified repository. You can filter the results by affiliation and role.
@@ -685,7 +730,7 @@ List all collaborators for the specified repository. You can filter the results 
 ### Remove a user's access to a repository
 
 ```sh
-gh team-kit repo user remove [<username>] [-n|--dryrun] [--format json] [--jq <expression>] \
+gh team-kit repo user remove [<username>] [-n|--dryrun] [--format <json|markdown|md>] [--jq <expression>] \
   [-R|--repo <[HOST/]OWNER/REPO>] [--suspended] [--template <string>]
 ```
 
@@ -695,12 +740,12 @@ Remove a specified user as a collaborator from a repository.
 removed (suspension is detected via `suspended_at` on GitHub Enterprise Server and via obfuscated EMU logins).
 `--dryrun` defaults to `false` and displays the planned removals without applying them; `--repo` is
 optional and defaults to the current repository. For dry-run output, `--format` defaults to table output
-and accepts `json`; `--jq` and `--template` default to empty and require `--format json`.
+and accepts `json`, `markdown`, or `md`; `--jq` and `--template` default to empty and require `--format json`.
 
 | Flag | Default | Description |
 | --- | --- | --- |
 | `--dryrun` / `-n` | `false` | Display planned removals without applying them |
-| `--format <format>` | table | Output format; `json` enables JSON output |
+| `--format <format>` | table | `json`, `markdown`, or `md` |
 | `--jq <expression>` / `-q` | empty | Filter JSON output; requires `--format json` |
 | `--repo <[HOST/]OWNER/REPO>` / `-R` | current repository | Target repository |
 | `--suspended` | `false` | Remove all suspended direct collaborators instead of `<username>` |
@@ -710,7 +755,7 @@ and accepts `json`; `--jq` and `--template` default to empty and require `--form
 
 ```sh
 gh team-kit repo user sync <dst-repository...> [--dst-host <host>] [-n|--dryrun] \
-  [--format json] [--jq <expression>] [-R|--repo <[HOST/]OWNER/REPO>] [--template <string>]
+  [--format <json|markdown|md>] [--jq <expression>] [-R|--repo <[HOST/]OWNER/REPO>] [--template <string>]
 ```
 
 Synchronize direct user collaborator permissions from the source repository to multiple destination
@@ -718,14 +763,14 @@ repositories. Users are added or updated to match the source, and users not pres
 are removed from the destination.
 `--dryrun` defaults to `false` and displays planned changes without applying them; `--dst-host` is
 optional and overrides the host of every destination (when omitted, each destination uses its own `HOST/` prefix, or the GitHub CLI default host for `OWNER/REPO`, not the source host); `--repo` is optional and defaults to the current
-repository. For dry-run output, `--format` defaults to table output and accepts `json`; `--jq` and
+repository. For dry-run output, `--format` defaults to table output and accepts `json`, `markdown`, or `md`; `--jq` and
 `--template` default to empty and require `--format json`.
 
 | Flag | Default | Description |
 | --- | --- | --- |
 | `--dst-host <host>` | (destination host, or GitHub CLI default host) | Destination host for cross-host sync |
 | `--dryrun` / `-n` | `false` | Display planned changes without applying them |
-| `--format <format>` | table | Output format; `json` enables JSON output |
+| `--format <format>` | table | `json`, `markdown`, or `md` |
 | `--jq <expression>` / `-q` | empty | Filter JSON output; requires `--format json` |
 | `--repo <[HOST/]OWNER/REPO>` / `-R` | current repository | Source repository |
 | `--template <string>` / `-t` | empty | Format JSON output; requires `--format json` |
@@ -735,7 +780,7 @@ repository. For dry-run output, `--format` defaults to table output and accepts 
 ### Get or set the default repository permission (base permissions)
 
 ```sh
-gh team-kit member-privilege base-permissions [--set <read|write|admin|none>] [--owner <[HOST/]OWNER>]
+gh team-kit member-privilege base-permissions [--set <read|write|admin|none>] [--owner <[HOST/]OWNER>] [--format <json|markdown|md>]
 ```
 
 Get or set the default repository permission for organization members. When `--set` is specified, the setting is updated and the result is displayed; otherwise the current value is displayed.
@@ -748,7 +793,8 @@ Get or set the default repository permission for organization members. When `--s
 ### Get or set whether members can create teams
 
 ```sh
-gh team-kit member-privilege can-create-teams [--set[=false]] [--owner <[HOST/]OWNER>]
+gh team-kit member-privilege can-create-teams [--set[=false]] \
+  [--owner <[HOST/]OWNER>] [--format <json|markdown|md>]
 ```
 
 Get or set whether organization members can create teams. When `--set` is specified, the setting is updated and the result is displayed; otherwise the current value is displayed.
@@ -769,7 +815,8 @@ Copy all member privileges settings from the source organization to the destinat
 ### Get member privileges of an organization
 
 ```sh
-gh team-kit member-privilege get [--owner <[HOST/]OWNER>] [--field <fields>]
+gh team-kit member-privilege get [--owner <[HOST/]OWNER>] [--field <fields>] \
+  [--format <json|markdown|md>]
 ```
 
 Get the member privileges settings of the specified organization. Displays a table with fields such as default repository permission, repository creation, forking, pages, team creation, and web commit signoff settings.
@@ -807,7 +854,7 @@ Update one or more member privileges settings of the specified organization. Onl
 ### List teams assigned to an organization role
 
 ```sh
-gh team-kit org-role team list <org-role>
+gh team-kit org-role team list <org-role> [--format <json|markdown|md>]
 ```
 
 Retrieve and display a list of all teams assigned to a specific role in the organization.
@@ -846,7 +893,7 @@ Specify `-` as `<input>` to read from stdin.
 ### List organization roles
 
 ```sh
-gh team-kit org-role list [owner] [--source <Organization|Predefined|System>] [--field <field>] [--name-only] [--format json]
+gh team-kit org-role list [owner] [--source <Organization|Predefined|System>] [--field <field>] [--name-only] [--format <json|markdown|md>]
 ```
 
 List all roles available in the organization. Use `--source` to filter by role source (can be specified multiple times). Use `--field` to select columns to display (valid fields: `ID`, `NAME`, `DESCRIPTION`, `BASE_ROLE`, `SOURCE`, `PERMISSIONS`, `CREATED_AT`, `UPDATED_AT`). Use `--name-only` to output only role names.
@@ -854,7 +901,7 @@ List all roles available in the organization. Use `--source` to filter by role s
 ### List users assigned to an organization role
 
 ```sh
-gh team-kit org-role user list [org-role-name]
+gh team-kit org-role user list [org-role-name] [--format <json|markdown|md>]
 ```
 
 Retrieve and display a list of all users assigned to a specific role in the organization. Supports options for detailed information, suspended users, and filtering by owner.
@@ -880,7 +927,7 @@ Remove a specified user from the specified role in the organization.
 ### List mannequins in the organization
 
 ```sh
-gh team-kit mannequin list [owner] [--name-only] [--format json] [--jq <expression>] [--template <string>]
+gh team-kit mannequin list [owner] [--name-only] [--format <json|markdown|md>] [--jq <expression>] [--template <string>]
 ```
 
 List all mannequins (placeholder accounts for unclaimed users) in the specified organization. Use `--name-only` to output only login names. Use `--format json` with `--jq` or `--template` to customize JSON output.
@@ -945,7 +992,7 @@ Use `--skip-invitation` to skip the invitation step and directly reclaim the man
 ### Connect an external group to a team
 
 ```sh
-gh team-kit idp emu set <group-name> <team-slug> [--owner <[HOST/]OWNER>] [--field <field>] [--format <json|table>]
+gh team-kit idp emu set <group-name> <team-slug> [--owner <[HOST/]OWNER>] [--field <field>] [--format <json|markdown|md>]
 ```
 
 Connect an external group to a team in the organization (Enterprise Managed Users). Resolves the group by name and connects it to the specified team. Use `--field` to display specific fields (`ID`, `NAME`, `UPDATED_AT`, `TEAM_COUNT`, `MEMBER_COUNT`). On success, prints a confirmation message unless `--field` or `--format` is used.
@@ -953,7 +1000,7 @@ Connect an external group to a team in the organization (Enterprise Managed User
 ### Find the external group connected to a team
 
 ```sh
-gh team-kit idp emu find <team-slug> [--owner <[HOST/]OWNER>] [--field <field>] [--format <json|table>]
+gh team-kit idp emu find <team-slug> [--owner <[HOST/]OWNER>] [--field <field>] [--format <json|markdown|md>]
 ```
 
 Find the external group connected to a team in the organization (Enterprise Managed Users). Exits with no output if no external group is connected (e.g. the team has explicit members). Available fields: `ID`, `NAME`, `UPDATED_AT`, `TEAM_COUNT`, `MEMBER_COUNT`.
@@ -961,7 +1008,7 @@ Find the external group connected to a team in the organization (Enterprise Mana
 ### Get an external group
 
 ```sh
-gh team-kit idp emu get <group-name> [--owner <[HOST/]OWNER>] [--field <field>] [--format <json|table>]
+gh team-kit idp emu get <group-name> [--owner <[HOST/]OWNER>] [--field <field>] [--format <json|markdown|md>]
 ```
 
 Get details of a single external group by name in the organization (Enterprise Managed Users). Available fields: `ID`, `NAME`, `UPDATED_AT`, `TEAM_COUNT`, `MEMBER_COUNT`.
@@ -969,7 +1016,7 @@ Get details of a single external group by name in the organization (Enterprise M
 ### List external groups in the organization or connected to a team
 
 ```sh
-gh team-kit idp emu list [team-slug] [--owner <[HOST/]OWNER>] [--query <name-filter>] [--details] [--field <field>] [--format <json|table>]
+gh team-kit idp emu list [team-slug] [--owner <[HOST/]OWNER>] [--query <name-filter>] [--details] [--field <field>] [--format <json|markdown|md>]
 ```
 
 List all external groups available in the organization, or list external groups connected to the specified team (Enterprise Managed Users). Use `--query` to filter by name. Use `--details` to fetch full details (teams list) for each group by calling the detail API per entry. Available fields: `ID`, `NAME`, `UPDATED_AT`, `TEAM_COUNT`, `TEAMS`.
@@ -977,7 +1024,7 @@ List all external groups available in the organization, or list external groups 
 ### List IDP groups in the organization or connected to a team
 
 ```sh
-gh team-kit idp list [team-slug] [--owner <[HOST/]OWNER>] [--query <name-filter>] [--field <field>] [--format <json|table>]
+gh team-kit idp list [team-slug] [--owner <[HOST/]OWNER>] [--query <name-filter>] [--field <field>] [--format <json|markdown|md>]
 ```
 
 List all IDP groups available in the organization (SAML team sync), or list IDP groups connected to the specified team. Use `--query` to filter by name when listing all groups (not available when a team slug is provided). Available fields: `ID`, `NAME`, `DESCRIPTION`.
@@ -985,7 +1032,7 @@ List all IDP groups available in the organization (SAML team sync), or list IDP 
 ### List teams connected to an external group
 
 ```sh
-gh team-kit idp emu teams <group-name> [--owner <[HOST/]OWNER>] [--field <field>] [--format <json|table>]
+gh team-kit idp emu teams <group-name> [--owner <[HOST/]OWNER>] [--field <field>] [--format <json|markdown|md>]
 ```
 
 List the teams connected to an external group, with detailed team info fetched from the organization (Enterprise Managed Users). Available fields: `TEAM_ID`, `TEAM_NAME`, `SLUG`, `DESCRIPTION`, `PRIVACY`, `HTML_URL`.
@@ -1035,7 +1082,7 @@ Show whether the given extensions (or all bundled extensions, when none are give
 ### Show Copilot metrics for a team
 
 ```sh
-gh team-kit copilot metrics <team-slug> [--owner <[HOST/]OWNER>] [--since <RFC3339>] [--until <RFC3339>]
+gh team-kit copilot metrics <team-slug> [--owner <[HOST/]OWNER>] [--since <RFC3339>] [--until <RFC3339>] [--format <json|markdown|md>]
 ```
 
 Display GitHub Copilot usage metrics for the specified team. You can optionally specify the owner with `--owner` and limit the date range with `--since` and `--until`.
@@ -1061,7 +1108,7 @@ Re-install the given extensions (or all bundled extensions, when none are given)
 ### Get code review settings
 
 ```sh
-gh team-kit code-review get <team-slug> [--owner <[HOST/]OWNER>] [--format <json|table>]
+gh team-kit code-review get <team-slug> [--owner <[HOST/]OWNER>] [--format <json|markdown|md>]
 ```
 
 Retrieve code review assignment settings for the specified team, including auto-assignment status, algorithm, member count, and notification preferences.
@@ -1079,7 +1126,7 @@ Update code review assignment settings for the specified team. You can enable/di
 ### Generate a relationship graph from pull request activity
 
 ```sh
-gh team-kit pr-graph [<[HOST/]OWNER/REPO>...] [--owner <[HOST/]OWNER>] [--state <open|closed|merged|all>] [--since <date>] [--until <date>] [--limit <int>] [--label <name>[,<name>...]] [--exclude-label <name>[,<name>...]] [--base <pattern>] [--head <pattern>] [--exclude-head-branch <pattern>[,<pattern>...]] [--exclude-draft] [--no-bots] [--edge-type <relation>[,<relation>...]] [--exclude-edge-type <relation>[,<relation>...]] [--min-weight <number>] [--keep-orphans] [--depth <int>] [--group-by <pattern>[,<pattern>...]] [--weight-by <occurrences|lines|additions|deletions>] [--half-life <days>] [--co-change] [--co-change-max-files <int>] [--exclude-author <login>[,<login>...]] [--hide-user <login>[,<login>...]] [--exclude-user <login>[,<login>...]] [--allow-user <login>[,<login>...]] [--user-allowlist <file>] [--exclude-file <pattern>[,<pattern>...]] [--exclude-generated] [--exclude-deleted] [--include-file <pattern>[,<pattern>...]] [--format <json|dot|markdown|mermaid>]
+gh team-kit pr-graph [<[HOST/]OWNER/REPO>...] [--owner <[HOST/]OWNER>] [--state <open|closed|merged|all>] [--since <date>] [--until <date>] [--limit <int>] [--label <name>[,<name>...]] [--exclude-label <name>[,<name>...]] [--base <pattern>] [--head <pattern>] [--exclude-head-branch <pattern>[,<pattern>...]] [--exclude-draft] [--no-bots] [--edge-type <relation>[,<relation>...]] [--exclude-edge-type <relation>[,<relation>...]] [--min-weight <number>] [--keep-orphans] [--depth <int>] [--group-by <pattern>[,<pattern>...]] [--weight-by <occurrences|lines|additions|deletions>] [--half-life <days>] [--co-change] [--co-change-max-files <int>] [--exclude-author <login>[,<login>...]] [--hide-user <login>[,<login>...]] [--exclude-user <login>[,<login>...]] [--allow-user <login>[,<login>...]] [--user-allowlist <file>] [--exclude-file <pattern>[,<pattern>...]] [--exclude-generated] [--exclude-deleted] [--include-file <pattern>[,<pattern>...]] [--format <json|dot|markdown|md|mermaid>]
 ```
 
 Analyze pull request activity and generate a graph showing relationships between users, teams, labels, and code areas. The graph contains user, team, label, file, directory, and submodule nodes. Edges represent review, approval, comment, review request, team membership, file change, file creation, co-change, directory containment, CODEOWNERS ownership, and labeling relationships. By default, edge weights count occurrences. Repository arguments are optional: specify one or more repositories, use `--owner` to analyze all repositories of an organization (mutually exclusive with repository arguments), or omit both to use the current repository. When multiple repositories are given they must all be on the same host, and team nodes are namespaced by owner (`owner/slug`) to avoid collisions across organizations. Use `--state` to filter pull requests by state (default: `all`); `merged` selects closed pull requests that were actually merged. Use `--since` and `--until` to limit the analysis to pull requests created in a date range (`YYYY-MM-DD` or RFC 3339); a date-only `--until` is inclusive through the end of that day. Use `--limit` to cap the number of pull requests analyzed per repository, counted after state/date/label/branch/`--exclude-author` filtering (default: `30`, `0` = unlimited). Use `--label` to only include pull requests having at least one of the given labels, and `--exclude-label` to skip pull requests having any of the given labels (both may be repeated or accept comma-separated names, default: none; exclusion takes precedence when both match). Use `--base` and `--head` to only include pull requests whose base or head branch matches a glob pattern, and `--exclude-head-branch` to skip pull requests whose head branch matches any of the given glob patterns (repeatable or comma-separated). Use `--exclude-draft` to skip draft pull requests, and `--no-bots` to automatically exclude and hide users whose login has a `[bot]` suffix (default: `false` for both). Use `--edge-type` to keep only the given edge relation types in the graph, and `--exclude-edge-type` to remove the given relation types (both may be repeated or accept comma-separated relation names, default: none); valid relation names are `approved`, `changes-requested`, `reviewed`, `commented`, `review-commented`, `review-requested`, `member-of`, `changed`, `created`, `co-changed`, `in`, `owned-by`, and `labeled`. The `created` relation is a subset of `changed` recorded when a pull request adds or copies a path, which identifies who introduced a code area rather than who merely touched it; renames are not treated as creation because the content already existed under its previous name. Use `--min-weight` to remove edges below a given weight from the graph (default: `0` = no filter); it accepts fractions because `--half-life` can produce fractional weights, while `--weight-by` changes their scale, so choose the threshold accordingly. Nodes left without any edge after edge filtering are removed from the graph; use `--keep-orphans` to retain them (default: `false`). Use `--group-by` to fold changed file paths using glob-style prefix patterns such as `LocalPackages/*,Assets/*/*` (repeatable or comma-separated, default: none); patterns are evaluated in order and the first match wins. Use `--depth` to fold the remaining paths into their ancestor directory truncated to the given number of path segments (default: `0` = no folding); the two options can be combined, with `--depth` acting as the fallback for paths that match no `--group-by` pattern. A folded path is emitted as a directory node rather than a file node. A changed path registered in the repository's `.gitmodules` is emitted as a submodule node, distinguishing submodule pointer updates from ordinary file changes. Use `--exclude-author` to drop pull requests authored by the given users from analysis entirely, and `--hide-user` to omit a user's non-author activity and CODEOWNERS relationships from the graph without excluding their pull requests. Both options may be repeated or accept comma-separated logins (default: none), and login matching is case-insensitive. `--exclude-user` is deprecated and equivalent to setting both `--exclude-author` and `--hide-user` for the given logins. Use `--exclude-file` to omit files (and their directory/CODEOWNERS relationships) whose path matches a `.gitignore`-style pattern, and `--include-file` to only include files matching such a pattern (default for both: none, meaning no restriction); both options may be repeated or accept comma-separated patterns. Use `--exclude-generated` to additionally omit files marked with the `linguist-generated` attribute in the repository's `.gitattributes` (default: `false`), and `--exclude-deleted` to omit paths that no longer exist on the repository's default branch, so that ownership reflects the code that is still there (default: `false`); the option disables itself with a warning when the repository tree is too large for GitHub to return in full.
@@ -1107,18 +1154,27 @@ which is not available through the pull request APIs.
 ### Export team information
 
 ```sh
-gh team-kit export [--output <file>] [--owner <[HOST/]OWNER>] [--host <host>] [--no-export-repositories] [--no-export-group] [--no-export-org-roles] [--no-suspended] [--format <json|table>]
+gh team-kit export [--output <file>] [--owner <[HOST/]OWNER>] [--host <host>] \
+  [--no-export-repositories] [--no-export-group] [--no-export-org-roles] \
+  [--no-suspended] [--format <json|yaml|markdown|md>]
 ```
 
 Retrieve and display team information from the specified organization. Exports team structure, members, maintainers, repositories, external group connections (EMU), custom organization role assignments, and code review settings to a file or stdout. Use `--output` to specify the output file (default: stdout). Use `--no-export-repositories` to skip repository permissions, `--no-export-group` to skip external group connections, `--no-export-org-roles` to skip custom org role assignments, and `--no-suspended` to exclude suspended users.
 
+The default format is YAML. Markdown wraps the YAML in a fenced code block
+and respects `--output`. JSON is written to stdout.
+
 ### Import team information
 
 ```sh
-gh team-kit import <input> [--dryrun] [--verify] [--owner <[HOST/]OWNER>] [--host <host>] [--usermap <file>] [--no-remove-extra-members] [--skip-existing-team-settings] [--ignore-errors] [--format <json|yaml>]
+gh team-kit import <input> [--dryrun] [--verify] [--owner <[HOST/]OWNER>] \
+  [--host <host>] [--usermap <file>] [--no-remove-extra-members] \
+  [--skip-existing-team-settings] [--ignore-errors] [--format <json|yaml|markdown|md>]
 ```
 
 Read and apply team information to the specified organization from a file or stdin.
+By default, no configuration is printed. Markdown prints the configuration
+as a fenced YAML block; it does not change the required input format.
 `<input>`: Path to a YAML file containing team configuration (as produced by `export`), or `-` to read from standard input.
 Use `--dryrun` to preview changes without applying them. When `--usermap` is specified, source logins are resolved using the mapping file (as produced by `user map`). The `src` field supports regular expressions and `dst` may contain `$N` or `${name}` capture-group references. If the input contains a `group` field for a team, the corresponding external group is connected automatically (EMU only; only applicable to leaf teams without parent/child teams). When the organization supports external groups and a team has no `group` specified, any existing external group connection is removed. If a team has an `org_roles` field, the listed custom organization roles are assigned to that team on import. By default, team members not present in the imported configuration are removed; use `--no-remove-extra-members` to skip this removal. Use `--skip-existing-team-settings` to keep the settings of teams that already exist (name, description, privacy, notification setting, parent team, code review settings, and external group connection); missing teams are still created, and members, repositories, and org roles are still applied (member changes are skipped for existing teams connected to an external group). Use `--ignore-errors` to continue without exiting on error during import. See the [Team Migration Guide](migrate.md) for migration examples.
 

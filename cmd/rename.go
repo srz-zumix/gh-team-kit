@@ -3,20 +3,17 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/gh-team-kit/internal/output"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type RenameOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewRenameCmd() *cobra.Command {
-	opts := &RenameOptions{}
+	var opts render.RendererOptions
 	var owner string
 
 	cmd := &cobra.Command{
@@ -44,9 +41,9 @@ func NewRenameCmd() *cobra.Command {
 				return fmt.Errorf("failed to rename team: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
-			if opts.Exporter != nil {
-				return renderer.RenderExportedData(team)
+			renderer := render.NewRenderer(opts)
+			if renderer.HasExporter() || renderer.Markdown {
+				return output.RenderTeam(renderer, team)
 			}
 
 			logger.Info("Team renamed successfully.", "before", teamSlug, "after", newName)
@@ -56,7 +53,7 @@ func NewRenameCmd() *cobra.Command {
 
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

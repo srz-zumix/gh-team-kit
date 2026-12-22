@@ -5,23 +5,19 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// DiffOptions contains output settings for the access diff command.
-type DiffOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func accessDiffCommandBuilder(left, right string, target string) string {
 	return fmt.Sprintf("gh team-kit access diff %s %s %s", left, right, target)
 }
 
 func NewDiffCmd() *cobra.Command {
-	opts := &DiffOptions{}
+	var opts render.RendererOptions
 	var exitCode bool
 	var noInherit bool
 	var owner string
@@ -62,7 +58,7 @@ func NewDiffCmd() *cobra.Command {
 				repos2 = gh.FilterRepositoriesByNames(repos2, repositories, repo2.Owner)
 			}
 			differences := gh.CompareRepositories(repos1, repos2)
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			renderer.SetColor(color)
 			commandBuilder := accessDiffCommandBuilder
 			if noInherit {
@@ -92,6 +88,6 @@ func NewDiffCmd() *cobra.Command {
 	f.BoolVar(&exitCode, "exit-code", false, "Return exit code 1 if there are differences")
 	f.BoolVar(&noInherit, "no-inherit", false, "Exclude permissions inherited from parent teams")
 	f.StringVar(&owner, "owner", "", "Default organization ([HOST/]OWNER)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 	return cmd
 }

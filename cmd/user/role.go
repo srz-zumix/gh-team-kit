@@ -5,23 +5,18 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
-
+	"github.com/srz-zumix/gh-team-kit/internal/output"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-// RoleOptions holds options for the role command
-type RoleOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewRoleCmd creates a new role command for users
 func NewRoleCmd() *cobra.Command {
-	opts := &RoleOptions{}
+	var opts render.RendererOptions
 	var owner string
 
 	cmd := &cobra.Command{
@@ -58,9 +53,9 @@ func NewRoleCmd() *cobra.Command {
 				return fmt.Errorf("error updating user role: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
-			if opts.Exporter != nil {
-				return renderer.RenderExportedData(user)
+			renderer := render.NewRenderer(opts)
+			if renderer.HasExporter() || renderer.Markdown {
+				return output.RenderUser(renderer, user)
 			}
 
 			logger.Info("User role updated in organization successfully.", "username", *user.Login, "owner", owner, "role", *user.RoleName)
@@ -70,7 +65,7 @@ func NewRoleCmd() *cobra.Command {
 
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

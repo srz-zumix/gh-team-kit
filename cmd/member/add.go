@@ -5,18 +5,16 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/gh-team-kit/internal/output"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type AddOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewAddCmd() *cobra.Command {
-	opts := &AddOptions{}
+	var opts render.RendererOptions
 	var allowNonOrganizationMember bool
 	var owner string
 	var role string
@@ -44,12 +42,12 @@ func NewAddCmd() *cobra.Command {
 				return fmt.Errorf("failed to add member to team: %w", err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
-			if opts.Exporter != nil {
+			renderer := render.NewRenderer(opts)
+			if renderer.HasExporter() || renderer.Markdown {
 				if len(memberships) == 1 {
-					return renderer.RenderExportedData(memberships[0])
+					return output.RenderStructured(renderer, memberships[0])
 				}
-				return renderer.RenderExportedData(memberships)
+				return output.RenderStructured(renderer, memberships)
 			}
 			for _, membership := range memberships {
 				username := membership.User.GetLogin()
@@ -63,7 +61,7 @@ func NewAddCmd() *cobra.Command {
 	f.BoolVar(&allowNonOrganizationMember, "allow-non-organization-member", false, "Allow adding non-organization member to the team")
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	cmdutil.StringEnumFlag(cmd, &role, "role", "r", gh.TeamMembershipRoleMember, gh.TeamMembershipList, "Role to assign to the user (default: member)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

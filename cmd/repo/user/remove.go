@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/gh-team-kit/internal/repocollab"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/logger"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
@@ -16,7 +16,7 @@ import (
 // NewRemoveCmd creates a new `repo user remove` command
 func NewRemoveCmd() *cobra.Command {
 	var dryrun bool
-	var exporter cmdutil.Exporter
+	var opts render.RendererOptions
 	var repo string
 	var suspended bool
 
@@ -65,7 +65,7 @@ With --dryrun, display the planned removals without applying them.`,
 			}
 
 			if dryrun {
-				if err := render.NewRenderer(exporter).RenderSyncChanges(changes, nil); err != nil {
+				if err := render.NewRenderer(opts).RenderSyncChanges(changes, nil); err != nil {
 					return fmt.Errorf("failed to render planned collaborator removals: %w", err)
 				}
 				return nil
@@ -92,7 +92,7 @@ With --dryrun, display the planned removals without applying them.`,
 	f.BoolVarP(&dryrun, "dryrun", "n", false, "Dry run: show planned removals without applying them")
 	f.StringVarP(&repo, "repo", "R", "", "The repository in the format '[HOST/]OWNER/REPO'")
 	f.BoolVar(&suspended, "suspended", false, "Remove all suspended direct collaborators instead of a specified user")
-	cmdutil.AddFormatFlags(cmd, &exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

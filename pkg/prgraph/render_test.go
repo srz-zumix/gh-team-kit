@@ -48,13 +48,17 @@ func TestRenderMermaid(t *testing.T) {
 }
 
 func TestRenderMarkdown(t *testing.T) {
-	sr := render.NewStringRenderer(nil)
-	if err := Render(&sr.Renderer, "markdown", buildTestGraph()); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	out := sr.Stdout.String()
-	if !strings.HasPrefix(out, "```mermaid\n") || !strings.Contains(out, "\n```\n") {
-		t.Errorf("markdown output should wrap mermaid in a code fence:\n%s", out)
+	for _, format := range []string{"markdown", "md"} {
+		t.Run(format, func(t *testing.T) {
+			sr := render.NewStringRenderer(nil)
+			if err := Render(&sr.Renderer, format, buildTestGraph()); err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			out := sr.Stdout.String()
+			if !strings.HasPrefix(out, "```mermaid\n") || !strings.Contains(out, "\n```\n") {
+				t.Errorf("markdown output should wrap mermaid in a code fence:\n%s", out)
+			}
+		})
 	}
 }
 

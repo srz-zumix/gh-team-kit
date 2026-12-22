@@ -5,17 +5,14 @@ import (
 
 	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type ListOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewListCmd() *cobra.Command {
-	opts := &ListOptions{}
+	var opts render.RendererOptions
 	var nameOnly bool
 	var fields []string
 	var sources []string
@@ -48,7 +45,7 @@ func NewListCmd() *cobra.Command {
 				return fmt.Errorf("failed to list roles for owner '%s': %w", owner, err)
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			if nameOnly {
 				return renderer.RenderNames(roles)
 			} else {
@@ -61,6 +58,6 @@ func NewListCmd() *cobra.Command {
 	f.BoolVar(&nameOnly, "name-only", false, "Output only role names")
 	cmdutil.StringSliceEnumFlag(cmd, &sources, "source", "", nil, gh.OrgCustomRoleSourceList, "Filter by role source")
 	cmdutil.StringSliceEnumFlag(cmd, &fields, "field", "", nil, render.CustomOrgRoleFieldList, "Fields to display")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 	return cmd
 }

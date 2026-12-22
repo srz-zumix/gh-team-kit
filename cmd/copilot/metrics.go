@@ -4,17 +4,17 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
 type MetricsOptions struct {
-	Since    string
-	Until    string
-	Exporter cmdutil.Exporter
+	Since string
+	Until string
+	render.RendererOptions
 }
 
 func NewMetricsCmd() *cobra.Command {
@@ -56,7 +56,7 @@ func NewMetricsCmd() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("failed to get Copilot metrics: %w", err)
 			}
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts.RendererOptions)
 			return renderer.RenderCopilotMetrics(metrics, nil)
 		},
 	}
@@ -64,6 +64,6 @@ func NewMetricsCmd() *cobra.Command {
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER, optional)")
 	f.StringVar(&opts.Since, "since", "", "Start date (RFC3339, optional)")
 	f.StringVar(&opts.Until, "until", "", "End date (RFC3339, optional)")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts.RendererOptions)
 	return cmd
 }

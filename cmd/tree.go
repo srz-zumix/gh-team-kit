@@ -3,19 +3,15 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
+	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
 	"github.com/srz-zumix/go-gh-extension/pkg/parser"
 	"github.com/srz-zumix/go-gh-extension/pkg/render"
 )
 
-type TreeOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 func NewTreeCmd() *cobra.Command {
-	opts := &TreeOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var recursive bool
 
@@ -50,7 +46,7 @@ func NewTreeCmd() *cobra.Command {
 				}
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
+			renderer := render.NewRenderer(opts)
 			return renderer.RenderTeamTree(repository.Owner, team)
 		},
 	}
@@ -58,7 +54,7 @@ func NewTreeCmd() *cobra.Command {
 	f := cmd.Flags()
 	f.StringVar(&owner, "owner", "", "Organization ([HOST/]OWNER)")
 	f.BoolVarP(&recursive, "recursive", "r", false, "Retrieve teams recursively")
-	cmdutil.AddFormatFlags(cmd, &opts.Exporter)
+	cmdflags.AddRendererFormatFlags(cmd, &opts)
 
 	return cmd
 }

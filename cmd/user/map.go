@@ -3,7 +3,6 @@ package user
 import (
 	"fmt"
 
-	"github.com/cli/cli/v2/pkg/cmdutil"
 	"github.com/spf13/cobra"
 	"github.com/srz-zumix/go-gh-extension/pkg/cmdflags"
 	"github.com/srz-zumix/go-gh-extension/pkg/gh"
@@ -13,17 +12,11 @@ import (
 	"github.com/srz-zumix/go-gh-extension/pkg/settings"
 )
 
-// MapOptions holds options for the map command.
-type MapOptions struct {
-	Exporter cmdutil.Exporter
-}
-
 // NewMapCmd creates a new cobra.Command for creating user mappings between two hosts.
 func NewMapCmd() *cobra.Command {
-	opts := &MapOptions{}
+	var opts render.RendererOptions
 	var owner string
 	var output string
-	var format string
 	var all bool
 	var quiet bool
 	var emu bool
@@ -131,8 +124,8 @@ Example:
 				return nil
 			}
 
-			renderer := render.NewRenderer(opts.Exporter)
-			if format == "yaml" {
+			renderer := render.NewRenderer(opts)
+			if opts.Format == "yaml" {
 				return renderer.RenderUserMappingsYAML(mappings)
 			}
 			return renderer.RenderUserMappings(mappings, nil)
@@ -147,7 +140,7 @@ Example:
 	f.BoolVar(&emu, "emu", false, "Compact matched pairs sharing the same base login into regex entries (e.g. (.+)_srcslug → $1_dstslug)")
 	f.BoolVar(&noSuspended, "no-suspended", false, "Exclude suspended users from source and target before matching")
 
-	_ = cmdflags.AddFormatFlags(cmd, &opts.Exporter, &format, "", []string{"yaml"})
+	cmdflags.AddFormatFlags(cmd, &opts, "", []string{"yaml", render.FormatMarkdown, render.FormatMarkdownShort})
 
 	cmd.MarkFlagsMutuallyExclusive("output", "format")
 
