@@ -13,7 +13,7 @@ func TestRenderStructuredMarkdown(t *testing.T) {
 		value any
 		want  string
 	}{
-		{"membership", &github.Membership{Role: github.Ptr("member")}, "```json\n{\n  \"role\": \"member\"\n}\n```\n"},
+		{"membership", &github.Membership{Role: new("member")}, "```json\n{\n  \"role\": \"member\"\n}\n```\n"},
 		{"no invitation", (*github.CollaboratorInvitation)(nil), "```json\nnull\n```\n"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
